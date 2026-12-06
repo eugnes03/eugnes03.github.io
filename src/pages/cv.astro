@@ -1,0 +1,18 @@
+---
+// CV page. The text is src/content/pages/cv.md.
+import Base from '../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+const entry = await getEntry('pages', 'cv');
+const { Content } = await render(entry!);
+---
+<Base title="CV">
+  <div class="prose cv"><Content /></div>
+</Base>
+
+<style>
+  .cv :global(h1) { font-size: 2.2rem; font-weight: 400; margin: 0 0 0.25rem; }
+  .cv :global(h2) { font-size: 1.2rem; margin: 2.5rem 0 0.75rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--rule-soft); }
+  .cv :global(h3) { font-size: 1.05rem; margin: 1.4rem 0 0.1rem; }
+  .cv :global(h3 + p) { margin-top: 0; }
+  .cv :global(em) { color: var(--ink-2); }
+</style>

@@ -1,0 +1,55 @@
+---
+// Home page: intro, latest posts, featured work.
+import Base from '../layouts/Base.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/posts';
+import { getCollection } from 'astro:content';
+
+const posts = (await getPosts()).slice(0, 5);
+const featured = (await getCollection('projects', (p) => p.data.featured))
+  .sort((a, b) => a.data.order - b.data.order);
+---
+<Base>
+  <section class="intro">
+    <h1>Eugen Nesbakken</h1>
+    <p class="lede">
+      Quantitative researcher in Oslo. I work in finance and keep doing mathematics on the side,
+      mostly stochastic analysis, probability on Lie groups and the algebra around them.
+      This is where I write things up as I learn them, and where my side projects end up.
+    </p>
+  </section>
+
+  <section class="block">
+    <h2>Writing</h2>
+    {posts.length ? <PostList posts={posts} /> : <p class="ui">No posts yet.</p>}
+    <p class="ui more"><a href="/writing/">All writing</a></p>
+  </section>
+
+  {featured.length > 0 && (
+    <section class="block">
+      <h2>Work</h2>
+      <ul class="work">
+        {featured.map((w) => (
+          <li>
+            <a class="title" href={w.data.pdf ?? w.data.repo ?? w.data.link ?? '/work/'}>{w.data.title}</a>
+            <p class="desc">{w.data.summary}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="ui more"><a href="/work/">All work</a></p>
+    </section>
+  )}
+</Base>
+
+<style>
+  .intro { margin-bottom: 4.5rem; }
+  h1 { font-size: clamp(2.3rem, 6vw, 3.2rem); font-weight: 400; line-height: 1.1; margin: 0 0 1.25rem; letter-spacing: -0.01em; }
+  .lede { margin: 0; color: var(--ink-2); max-width: var(--measure); font-size: 1.1rem; line-height: 1.6; }
+  .block { margin-top: 4rem; }
+  h2 { font-family: var(--ui); font-size: var(--fs-ui); font-weight: 500; color: var(--ink-3); margin: 0 0 1.5rem; }
+  .more { margin: 2rem 0 0; }
+  .work { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
+  .title { font-size: 1.15rem; font-weight: 700; color: var(--ink); text-decoration: none; }
+  .title:hover { color: var(--accent); }
+  .desc { margin: 0.35rem 0 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; max-width: var(--measure); }
+</style>

@@ -1,0 +1,198 @@
+/* "Typeset", the Organon palette set for reading: a clean page, blue-black ink, one ink-blue accent.
+   Text in Computer Modern, interface in IBM Plex Sans. */
+
+:root {
+  --paper: #eef0ec;
+  --sheet: #fdfdfb;
+  --ink: #1c2330;
+  --ink-2: #4b5466;
+  --ink-3: #848c9b;
+  --rule: #d5dad9;
+  --rule-soft: #e4e7e5;
+  --accent: #2d4f9e;
+  --accent-soft: #e3e9f5;
+  --select: #d7e0f2;
+
+  --ui: "IBM Plex Sans", system-ui, sans-serif;
+  --text: "KaTeX_Main", "Latin Modern Roman", "Times New Roman", serif;
+
+  --fs-ui: 0.8125rem;
+  --fs-small: 0.9rem;
+  --measure: 38rem;
+  --column: 40rem;
+  --dur: 160ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+    --paper: #14181e;
+    --sheet: #1a1f27;
+    --ink: #e3e6eb;
+    --ink-2: #aab2c0;
+    --ink-3: #6f7889;
+    --rule: #2c333e;
+    --rule-soft: #232932;
+    --accent: #8fa9e6;
+    --accent-soft: #233050;
+    --select: #2b3a5c;
+      color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --paper: #14181e;
+    --sheet: #1a1f27;
+    --ink: #e3e6eb;
+    --ink-2: #aab2c0;
+    --ink-3: #6f7889;
+    --rule: #2c333e;
+    --rule-soft: #232932;
+    --accent: #8fa9e6;
+    --accent-soft: #233050;
+    --select: #2b3a5c;
+      color-scheme: dark;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-size: 100%; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font-family: var(--text);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--select); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+a {
+  color: var(--accent);
+  text-decoration-line: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease);
+}
+a:hover { text-decoration-color: currentColor; }
+
+/* One centred column. Posts add margins on either side for contents and sidenotes. */
+.page {
+  width: min(var(--column), 100% - 2.5rem);
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+.prose { max-width: var(--measure); }
+.prose p { margin: 0 0 1em; hyphens: auto; }
+.prose h2, .prose h3 { font-weight: 700; line-height: 1.25; margin: 2.2em 0 0.6em; }
+.prose h2 { font-size: 1.35rem; }
+.prose h3 { font-size: 1.12rem; }
+.prose blockquote { margin: 1.2em 0; padding: 0 0 0 1.25em; border-left: 2px solid var(--rule); color: var(--ink-2); }
+.prose img { max-width: 100%; height: auto; display: block; margin: 1.6em auto; }
+.prose ul, .prose ol { padding-left: 1.4em; margin: 0 0 1em; }
+.prose li { margin: 0.25em 0; }
+.prose code { font-size: 0.85em; background: var(--rule-soft); padding: 0.1em 0.3em; border-radius: 3px; }
+.prose pre { overflow-x: auto; font-size: 0.85rem; background: var(--rule-soft); padding: 1rem; border-radius: 4px; }
+.prose pre code { background: none; padding: 0; }
+.prose table { border-collapse: collapse; margin: 1.2em 0; font-size: 0.95em; }
+.prose th, .prose td { border-bottom: 1px solid var(--rule); padding: 0.35em 0.8em 0.35em 0; text-align: left; }
+.prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; margin: 1.1em 0; }
+.prose .katex { font-size: 1.04em; }
+
+/* amsthm, as Organon sets it: run-in heads, results in italic, a small mark before the head. */
+.thm { margin: 1.4em 0; }
+.thm p:last-child { margin-bottom: 0; }
+.thm-theorem, .thm-lemma, .thm-proposition, .thm-corollary, .thm-conjecture { font-style: italic; }
+.thm-head { font-style: normal; }
+.thm-head b { font-weight: 700; }
+.thm-head-proof { font-style: italic; }
+.mark {
+  display: inline-block;
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 0.45em 0.12em -1.05em;
+  background: var(--accent);
+  vertical-align: middle;
+}
+.mark-circle { border-radius: 50%; }
+.mark-diamond { transform: rotate(45deg) scale(0.9); }
+.qed {
+  display: inline-block;
+  float: right;
+  width: 0.62em;
+  height: 0.62em;
+  margin-top: 0.45em;
+  border: 1px solid var(--ink);
+}
+.build-note { font-family: var(--ui); font-size: var(--fs-ui); color: var(--ink-2); border: 1px dashed var(--rule); padding: 0.75rem 1rem; }
+
+/* Footnotes. On wide screens a script moves them into the right margin as sidenotes. */
+.footnotes, section[data-footnotes] { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule-soft); font-size: 0.9em; color: var(--ink-2); }
+.footnotes hr { display: none; }
+.footnotes h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.footnote-ref a, a.footnote-ref, sup a[data-footnote-ref] { text-decoration: none; }
+
+/* Interface text: navigation, dates, tags, buttons. */
+.ui { font-family: var(--ui); font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); }
+
+.button {
+  font-family: var(--ui);
+  font-size: var(--fs-ui);
+  color: var(--ink-2);
+  background: none;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  height: 2rem;
+  padding: 0 0.85rem;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+}
+.button:hover { color: var(--ink); background: var(--accent-soft); }
+
+@media (max-width: 40rem) {
+  body { font-size: 1.0625rem; }
+  .mark { margin-left: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+}
+
+/* Page transitions: titles glide between list and post. Nothing moves for reduced motion. */
+::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+kbd {
+  font-family: var(--ui);
+  font-size: 0.72rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--rule);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  color: var(--ink-3);
+}
+
+/* Diagrams are drawn in black on a transparent background. In dark mode, flip them to light ink.
+   Applies to images in public/images/tikz/ and any image with class "diagram". */
+:root[data-theme='dark'] .prose img:is([src*='/images/tikz/'], .diagram) {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .prose img:is([src*='/images/tikz/'], .diagram) {
+    filter: invert(1) hue-rotate(180deg) brightness(0.92);
+  }
+}
+
+/* Heading and intro line at the top of section pages (Writing, Work, tag pages). */
+.page-title { font-size: 2.2rem; font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
+.page-intro { color: var(--ink-2); margin: 0 0 2rem; max-width: var(--measure); }

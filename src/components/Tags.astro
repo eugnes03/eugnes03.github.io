@@ -1,0 +1,17 @@
+---
+// A post's tags as links to their tag pages.
+import { tagLabel } from '../site';
+interface Props { tags: string[]; }
+const { tags } = Astro.props;
+---
+{tags.length > 0 && (
+  <span class="tags">
+    {tags.map((t) => <a href={`/writing/tags/${t}/`}>{tagLabel(t)}</a>)}
+  </span>
+)}
+
+<style>
+  .tags { display: inline-flex; gap: 0.75rem; flex-wrap: wrap; }
+  a { color: var(--ink-3); text-decoration: none; }
+  a:hover { color: var(--accent); }
+</style>

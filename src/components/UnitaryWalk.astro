@@ -1,0 +1,148 @@
+---
+// Not used at the moment. The eigenvalue figure from the first version of the home page.
+// To bring it back: import it in src/pages/index.astro and place <UnitaryWalk />.
+// Eigenvalue paths of a Brownian motion on U(n) started at the identity, drawn in polar form:
+// angle is the eigenvalue's argument, radius is time. The angles follow the circular Dyson
+// equation (beta = 2), d theta_j = dB_j/sqrt(n) + (1/2n) sum_k cot((theta_j - theta_k)/2) dt,
+// so the ring at the edge is close to a draw from Haar measure.
+interface Props { n?: number; }
+const { n = 10 } = Astro.props;
+---
+<figure class="walk" data-n={n}>
+  <canvas aria-label={`Eigenvalue paths of a Brownian motion on U(${n}), spreading from the identity`} role="img"></canvas>
+  <figcaption class="ui">
+    <span><span class="fig">Figure 1.</span> Eigenvalues of a Brownian motion on U({n}), started at the identity. Angle is the eigenvalue, radius is time. By the outer ring their law is close to Haar measure.</span>
+    <button class="button" type="button">Run again</button>
+  </figcaption>
+</figure>
+
+<style>
+  .walk { margin: 2.5rem 0 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 16 / 10; }
+  @media (max-width: 40rem) { canvas { aspect-ratio: 1; } figcaption { flex-direction: column; gap: 0.75rem; } }
+  figcaption { display: flex; gap: 1.25rem; align-items: flex-start; justify-content: space-between; margin-top: 0.75rem; }
+  .fig { color: var(--ink); font-weight: 500; }
+  .button { flex: none; }
+</style>
+
+<script>
+  const T = 5;
+  const SUB = 4; // simulation steps per drawn point
+  const STEPS = 700; // drawn points
+
+  function gauss() {
+    const u = Math.random() || 1e-12, v = Math.random();
+    return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function simulate(n: number) {
+    const dt = T / (STEPS * SUB), s2 = 1 / n;
+    let th = Array.from({ length: n }, (_, j) => (j - (n - 1) / 2) * 0.004);
+    const paths = [th.slice()];
+    for (let s = 0; s < STEPS; s++) {
+      for (let r = 0; r < SUB; r++) {
+        th = th.map((a, j) => {
+          let drift = 0;
+          for (let k = 0; k < n; k++) if (k !== j) drift += 1 / Math.tan((a - th[k]) / 2);
+          const step = Math.max(-0.02, Math.min(0.02, 0.5 * s2 * drift * dt));
+          return a + step + Math.sqrt(s2 * dt) * gauss();
+        });
+      }
+      paths.push(th.slice());
+    }
+    return paths;
+  }
+
+  function setup(fig: HTMLElement) {
+    const canvas = fig.querySelector('canvas')!;
+    const button = fig.querySelector('button')!;
+    const ctx = canvas.getContext('2d')!;
+    const n = Number(fig.dataset.n) || 10;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let paths = simulate(n);
+    let frame = 0;
+    let raf = 0;
+
+    const css = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+    function geometry() {
+      const dpr = window.devicePixelRatio || 1;
+      const w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const R = Math.min(w, h) / 2 - 10;
+      return { w, h, cx: w / 2, cy: h / 2, R, r0: R * 0.06 };
+    }
+
+    // Radius grows like sqrt(time), so the fast early spreading stays visible.
+    const radius = (s: number, g: ReturnType<typeof geometry>) => g.r0 + (g.R - g.r0) * Math.sqrt(s / STEPS);
+    const point = (s: number, a: number, g: ReturnType<typeof geometry>) => {
+      const r = radius(s, g);
+      return [g.cx + r * Math.cos(a - Math.PI / 2), g.cy + r * Math.sin(a - Math.PI / 2)];
+    };
+
+    function draw(upTo: number) {
+      const g = geometry();
+      ctx.clearRect(0, 0, g.w, g.h);
+      const ink = css('--ink'), rule = css('--rule'), accent = css('--accent');
+
+      // Unit circles at a few times, as faint guides.
+      ctx.strokeStyle = rule;
+      ctx.lineWidth = 1;
+      for (const f of [0.25, 0.5, 0.75, 1]) {
+        ctx.beginPath();
+        ctx.arc(g.cx, g.cy, radius(f * STEPS, g), 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+
+      ctx.lineWidth = 0.9;
+      ctx.lineJoin = 'round';
+      for (let j = 0; j < n; j++) {
+        ctx.strokeStyle = j === 0 ? accent : ink;
+        ctx.globalAlpha = j === 0 ? 0.95 : 0.42;
+        ctx.beginPath();
+        for (let s = 0; s <= upTo; s++) {
+          const [x, y] = point(s, paths[s][j], g);
+          s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+
+      // Where the eigenvalues are now.
+      for (let j = 0; j < n; j++) {
+        const [x, y] = point(upTo, paths[upTo][j], g);
+        ctx.fillStyle = j === 0 ? accent : ink;
+        ctx.beginPath();
+        ctx.arc(x, y, 2.6, 0, 2 * Math.PI);
+        ctx.fill();
+      }
+    }
+
+    function play() {
+      cancelAnimationFrame(raf);
+      if (reduce) { draw(STEPS); return; }
+      frame = 0;
+      const tick = () => {
+        frame = Math.min(STEPS, frame + 5);
+        draw(frame);
+        if (frame < STEPS) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    button.addEventListener('click', () => { paths = simulate(n); play(); });
+    new ResizeObserver(() => draw(reduce ? STEPS : frame)).observe(canvas);
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => draw(frame));
+
+    // Start drawing once the figure is on screen.
+    new IntersectionObserver((entries, obs) => {
+      if (entries.some((e) => e.isIntersecting)) { play(); obs.disconnect(); }
+    }).observe(canvas);
+  }
+
+  document.querySelectorAll<HTMLElement>('figure.walk').forEach(setup);
+</script>

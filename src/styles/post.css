@@ -1,0 +1,65 @@
+/* Post pages: sidenotes, inline notes on phones, and theorem previews (see src/scripts/notes.ts). */
+
+.post { position: relative; }
+.post-body { position: relative; }
+.post-body h2, .post-body h3 { scroll-margin-top: 2rem; }
+
+/* Sidenotes: only on wide screens. The footnote list at the end is hidden while they show. */
+.sidenote { display: none; }
+@media (min-width: 82rem) {
+  .post.has-sidenotes .sidenote {
+    display: block;
+    position: absolute;
+    left: calc(100% + 3rem);
+    width: 13.5rem;
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--ink-2);
+  }
+  .post.has-sidenotes .sidenote p { margin: 0; }
+  .post.has-sidenotes .footnotes,
+  .post.has-sidenotes section[data-footnotes] { display: none; }
+}
+.sidenote-num { color: var(--accent); margin-right: 0.4em; font-family: var(--ui); }
+
+/* Phones: a tapped note opens under its line. */
+.note-inline {
+  margin: 0.4rem 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-left: 2px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.88rem;
+  color: var(--ink-2);
+  animation: note-in 180ms var(--ease);
+}
+.note-inline p { margin: 0; }
+
+/* The card shown when hovering a theorem reference. */
+.thm-preview {
+  position: absolute;
+  z-index: 20;
+  width: min(26rem, calc(100vw - 2rem));
+  max-height: 18rem;
+  overflow: hidden;
+  padding: 0.9rem 1.1rem;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 18px 50px -24px color-mix(in srgb, var(--ink) 50%, transparent);
+  font-size: 0.92rem;
+  line-height: 1.55;
+  pointer-events: none;
+  animation: note-in 140ms var(--ease);
+}
+.thm-preview .thm { margin: 0; }
+.thm-preview .mark { margin-left: 0; }
+.thm-preview::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2.5rem;
+  background: linear-gradient(transparent, var(--sheet));
+}
+
+@keyframes note-in { from { opacity: 0; transform: translateY(-3px); } }

@@ -1,0 +1,69 @@
+---
+// One page per post. .md posts are rendered by Astro, .tex posts arrive as HTML from src/lib/tex.js.
+import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import TableOfContents from '../../components/TableOfContents.astro';
+import { render } from 'astro:content';
+import { getPosts, formatDate, texHeadings, type Heading } from '../../lib/posts';
+import '../../styles/post.css';
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.slug },
+    props: { post, newer: posts[i - 1], older: posts[i + 1] },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { data } = post;
+
+let Content = null;
+let html = '';
+let headings: Heading[] = [];
+if (post.kind === 'md') {
+  const rendered = await render(post.entry);
+  Content = rendered.Content;
+  headings = rendered.headings.filter((h) => h.depth === 2 || h.depth === 3);
+} else {
+  html = post.entry.rendered?.html ?? '';
+  headings = texHeadings(html);
+}
+---
+<Base title={data.title} description={data.description}>
+  <article class="post">
+    {headings.length >= 3 && <TableOfContents title={data.title} headings={headings} />}
+
+    <header class="post-head" id="top">
+      <h1 transition:name={`post-${post.slug}`}>{data.title}</h1>
+      <p class="ui meta">
+        <time datetime={data.date.toISOString()}>{formatDate(data.date)}</time>
+        <Tags tags={data.tags} />
+      </p>
+    </header>
+
+    <div class="prose post-body">
+      {Content ? <Content /> : <Fragment set:html={html} />}
+    </div>
+  </article>
+
+  <nav class="ui pager" aria-label="More writing">
+    {older ? <a href={`/writing/${older.slug}/`}><span>Older</span>{older.data.title}</a> : <span />}
+    {newer ? <a class="newer" href={`/writing/${newer.slug}/`}><span>Newer</span>{newer.data.title}</a> : <span />}
+  </nav>
+</Base>
+
+<script>
+  import '../../scripts/notes.ts';
+</script>
+
+<style>
+  .post-head { margin-bottom: 2.75rem; scroll-margin-top: 2rem; }
+  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 400; line-height: 1.15; margin: 0; width: fit-content; }
+  .meta { margin: 0.9rem 0 0; display: flex; gap: 1.25rem; flex-wrap: wrap; color: var(--ink-3); }
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-soft); }
+  .pager a { color: var(--ink); text-decoration: none; line-height: 1.4; }
+  .pager a span { display: block; color: var(--ink-3); margin-bottom: 0.2rem; }
+  .pager a:hover { color: var(--accent); }
+  .pager .newer { text-align: right; }
+</style>

@@ -1,0 +1,29 @@
+---
+// A list of posts with title, description, date and tags. Used on Home, Writing and tag pages.
+import Tags from './Tags.astro';
+import { formatDate, type Post } from '../lib/posts';
+interface Props { posts: Post[]; }
+const { posts } = Astro.props;
+---
+<ol class="posts">
+  {posts.map((p) => (
+    <li>
+      <a class="title" href={`/writing/${p.slug}/`} transition:name={`post-${p.slug}`}>{p.data.title}</a>
+      {p.data.description && <p class="desc">{p.data.description}</p>}
+      <p class="ui meta">
+        <time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time>
+        <Tags tags={p.data.tags} />
+        {p.data.draft && <span class="draft">Draft</span>}
+      </p>
+    </li>
+  ))}
+</ol>
+
+<style>
+  .posts { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
+  .title { font-size: 1.15rem; font-weight: 700; color: var(--ink); text-decoration: none; line-height: 1.35; }
+  .title:hover { color: var(--accent); }
+  .desc { margin: 0.35rem 0 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; max-width: var(--measure); }
+  .meta { margin: 0.45rem 0 0; display: flex; gap: 1.25rem; flex-wrap: wrap; color: var(--ink-3); }
+  .draft { color: var(--accent); }
+</style>

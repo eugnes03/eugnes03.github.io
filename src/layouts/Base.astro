@@ -1,0 +1,52 @@
+---
+// The frame around every page: <head>, fonts, styles, header, footer, search and page transitions.
+import 'katex/dist/katex.min.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Palette from '../components/Palette.astro';
+import { SITE } from '../site';
+
+interface Props { title?: string; description?: string; wide?: boolean; }
+const { title, description = SITE.description, wide = false } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <ClientRouter fallback="swap" />
+    <script is:inline>
+      // Apply the saved theme before the first paint, and again after each page swap.
+      (function () {
+        var apply = function (doc) {
+          var t = null;
+          try { t = localStorage.getItem('theme'); } catch (e) {}
+          if (t === 'light' || t === 'dark') doc.documentElement.dataset.theme = t;
+          else delete doc.documentElement.dataset.theme;
+        };
+        apply(document);
+        document.addEventListener('astro:before-swap', function (e) { apply(e.newDocument); });
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="page">
+      <Header />
+      <main transition:animate="fade"><slot /></main>
+      <Footer />
+    </div>
+    <Palette />
+  </body>
+</html>

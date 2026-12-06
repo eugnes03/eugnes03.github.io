@@ -1,0 +1,20 @@
+---
+// About page. The text is src/content/pages/about.md.
+import Base from '../layouts/Base.astro';
+import { getEntry, render } from 'astro:content';
+const entry = await getEntry('pages', 'about');
+const { Content } = await render(entry!);
+---
+<Base title="About">
+  <div class="about">
+    <img class="portrait" src="/images/portrait.jpeg" alt="Eugen Nesbakken" width="160" height="160" />
+    <div class="prose"><Content /></div>
+  </div>
+</Base>
+
+<style>
+  .about { display: grid; grid-template-columns: 160px 1fr; gap: 2.5rem; align-items: start; }
+  .portrait { width: 160px; height: 160px; object-fit: cover; border-radius: 3px; border: 1px solid var(--rule); filter: grayscale(0.15); }
+  .about :global(h1) { font-size: 2.2rem; font-weight: 400; margin: 0 0 1rem; }
+  @media (max-width: 40rem) { .about { grid-template-columns: 1fr; gap: 1.5rem; } }
+</style>

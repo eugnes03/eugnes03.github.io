@@ -1,0 +1,126 @@
+---
+// ⌘K: jump to any page or post.
+import { getPosts } from '../lib/posts';
+import { NAV } from '../site';
+import { tagLabel } from '../site';
+
+const posts = await getPosts();
+const items = [
+  { title: 'Home', href: '/', hint: 'Page' },
+  ...NAV.map((n) => ({ title: n.label, href: n.href, hint: 'Page' })),
+  ...posts.map((p) => ({
+    title: p.data.title,
+    href: `/writing/${p.slug}/`,
+    hint: p.data.tags.map(tagLabel).join(', ') || 'Post',
+    text: p.data.description ?? '',
+  })),
+];
+---
+<dialog class="palette" aria-label="Search" transition:persist="palette">
+  <div class="box">
+    <input type="search" placeholder="Search posts and pages" autocomplete="off" spellcheck="false" aria-label="Search posts and pages" />
+    <ul role="listbox"></ul>
+    <p class="ui foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></p>
+  </div>
+  <script type="application/json" set:html={JSON.stringify(items)} />
+</dialog>
+
+<style>
+  .palette {
+    width: min(36rem, 100% - 2rem);
+    margin: 14vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--sheet);
+    color: var(--ink);
+    box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+  .palette::backdrop { background: color-mix(in srgb, var(--ink) 18%, transparent); backdrop-filter: blur(2px); }
+  .palette[open] { animation: pop 160ms var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+  input {
+    width: 100%;
+    border: 0;
+    border-bottom: 1px solid var(--rule-soft);
+    padding: 1rem 1.1rem;
+    font: inherit;
+    font-size: 1.05rem;
+    background: none;
+    color: var(--ink);
+    outline: none;
+  }
+  input::-webkit-search-cancel-button { display: none; }
+  ul { list-style: none; margin: 0; padding: 0.4rem; max-height: 50vh; overflow-y: auto; }
+  ul :global(li) { padding: 0.55rem 0.7rem; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+  ul :global(li[aria-selected='true']) { background: var(--accent-soft); }
+  ul :global(.t) { color: var(--ink); }
+  ul :global(.h) { font-family: var(--ui); font-size: var(--fs-ui); color: var(--ink-3); flex: none; text-align: right; }
+  ul :global(.empty) { color: var(--ink-3); font-family: var(--ui); font-size: var(--fs-ui); cursor: default; }
+  .foot { display: flex; justify-content: space-between; margin: 0; padding: 0.6rem 1rem; border-top: 1px solid var(--rule-soft); color: var(--ink-3); }
+</style>
+
+<script>
+  type Item = { title: string; href: string; hint: string; text?: string };
+  import { navigate } from 'astro:transitions/client';
+
+  function setup() {
+    const dialog = document.querySelector<HTMLDialogElement>('dialog.palette');
+    if (!dialog || dialog.dataset.ready) return;
+    dialog.dataset.ready = '1';
+    const input = dialog.querySelector('input')!;
+    const list = dialog.querySelector('ul')!;
+    const items: Item[] = JSON.parse(dialog.querySelector('script[type="application/json"]')!.textContent!);
+    let shown: Item[] = [];
+    let sel = 0;
+
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      shown = q
+        ? items.filter((i) => `${i.title} ${i.hint} ${i.text ?? ''}`.toLowerCase().includes(q))
+        : items;
+      sel = Math.min(sel, Math.max(0, shown.length - 1));
+      list.innerHTML = '';
+      if (!shown.length) {
+        const li = document.createElement('li');
+        li.className = 'empty';
+        li.textContent = 'Nothing matches. Try another word.';
+        list.append(li);
+        return;
+      }
+      shown.forEach((item, i) => {
+        const li = document.createElement('li');
+        li.setAttribute('role', 'option');
+        li.setAttribute('aria-selected', String(i === sel));
+        const t = document.createElement('span'); t.className = 't'; t.textContent = item.title;
+        const h = document.createElement('span'); h.className = 'h'; h.textContent = item.hint;
+        li.append(t, h);
+        li.addEventListener('mousemove', () => { if (sel !== i) { sel = i; mark(); } });
+        li.addEventListener('click', () => go(item));
+        list.append(li);
+      });
+    };
+    const mark = () => {
+      [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
+      list.children[sel]?.scrollIntoView({ block: 'nearest' });
+    };
+    const go = (item: Item) => { dialog.close(); navigate(item.href); };
+    const open = () => { input.value = ''; sel = 0; render(); dialog.showModal(); input.focus(); };
+
+    input.addEventListener('input', () => { sel = 0; render(); });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); mark(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
+      else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); go(shown[sel]); }
+    });
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); dialog.open ? dialog.close() : open(); }
+    });
+    document.addEventListener('click', (e) => {
+      if ((e.target as Element).closest?.('[data-open-palette]')) open();
+    });
+  }
+
+  document.addEventListener('astro:page-load', setup);
+</script>

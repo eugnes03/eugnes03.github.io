@@ -1,0 +1,60 @@
+---
+// Work page: everything in src/content/projects, papers first, then software.
+import Base from '../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+const all = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const groups = [
+  { title: 'Papers and theses', items: all.filter((p) => p.data.kind === 'paper') },
+  { title: 'Software', items: all.filter((p) => p.data.kind === 'software') },
+];
+const bodies = Object.fromEntries(
+  await Promise.all(all.map(async (p) => [p.id, (await render(p)).Content])),
+);
+---
+<Base title="Work" description="Papers, theses and software by Eugen Nesbakken.">
+  <h1 class="page-title">Work</h1>
+  <p class="page-intro">Papers from my degrees and the software I build on my own time. Work done for employers is not here.</p>
+
+  {groups.map((g) => g.items.length > 0 && (
+    <section>
+      <h2>{g.title}</h2>
+      <ul>
+        {g.items.map((p) => {
+          const Body = bodies[p.id];
+          return (
+            <li>
+              <div class="row">
+                <h3>{p.data.title}</h3>
+                <span class="ui year">{p.data.year ?? ""}</span>
+              </div>
+              <p class="summary">{p.data.summary}</p>
+              <div class="prose body"><Body /></div>
+              <p class="ui links">
+                {p.data.pdf && <a href={p.data.pdf}>Read the PDF</a>}
+                {p.data.repo && <a href={p.data.repo}>Source code</a>}
+                {p.data.link && <a href={p.data.link}>Visit</a>}
+                {p.data.status && <span class="status">{p.data.status}</span>}
+              </p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</Base>
+
+<style>
+  section { margin-top: 2.75rem; }
+  h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.75rem; }
+  ul { list-style: none; padding: 0; margin: 0; }
+  li { padding: 1.25rem 0; border-top: 1px solid var(--rule-soft); }
+  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  h3 { font-size: 1.12rem; font-weight: 700; margin: 0; }
+  .year { color: var(--ink-3); flex: none; }
+  .summary { margin: 0.3rem 0 0; color: var(--ink-2); max-width: var(--measure); }
+  .body :global(p) { margin: 0.6rem 0 0; color: var(--ink-2); }
+  .body:empty { display: none; }
+  .links { margin: 0.6rem 0 0; display: flex; gap: 1.25rem; flex-wrap: wrap; }
+  .status { color: var(--ink-3); }
+</style>
