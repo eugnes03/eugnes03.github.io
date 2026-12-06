@@ -1,16 +1,19 @@
 # About
 
-I'm Eugen, from Norway. I hold a master's degree in mathematics from Boston University, where I wrote my thesis on Brownian motion on the unitary group. I now live in Oslo and work as a quantitative researcher and developer.
+I am Eugen, a quantitative researcher and developer, and a mathematician from Norway. I hold a Master's degree from Boston University in Mathematics, where I did my thesis on 
+Brownian Motion on the Unitary Group.   
 
-This site is how I stay accountable to the work I do outside my job: research ideas, side projects and the books I'm working through. Iterative, hands-on learning is what works for me, and writing things up is part of that.
+This website is how I stay accountable on my learning outside of work. This includes research ideas, side projects and books I am working through. Hands on, iterative learning works 
+for me, hence writing it up on this site. 
 
 ## What I'm interested in
 
-My mathematics sits where probability meets algebra. Right now that means stochastic analysis and Malliavin calculus, diffusions on compact Lie groups, and representation theory. On the side I read category theory and abstract algebra because I enjoy them.
+My main interest is where probability meets algebra, and extensions of my thesis. In addition, I find neural networks incredibly fascinating. Right now, that means 
+stochastic analysis, Malliavin calculus, diffusions on compact Lie groups. On the side I really enjoy Category theory (even if I can't directly use it for everything yet). 
 
 ## Outside mathematics
 
-I play tennis and chess. Staying active away from the desk matters as much as the studying, and the two often help each other.
+I play tennis, and chess. Staying active and away from the desk I think matters just as much. 
 
 ## Get in touch
 
