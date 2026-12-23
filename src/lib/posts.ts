@@ -7,10 +7,12 @@ export type Post = Awaited<ReturnType<typeof getPosts>>[number];
 export async function getPosts() {
   const md = (await getCollection('posts')).map((entry) => ({ kind: 'md' as const, entry }));
   const tex = (await getCollection('texPosts')).map((entry) => ({ kind: 'tex' as const, entry }));
-  return [...md, ...tex]
-    .map((p) => ({ ...p, slug: p.entry.id, data: p.entry.data }))
+  const all = [...md, ...tex].map((p) => ({ ...p, slug: p.entry.id, data: p.entry.data }));
+  const twice = all.find((p, i) => all.findIndex((q) => q.slug === p.slug) !== i);
+  if (twice) throw new Error(`Two posts are called "${twice.slug}" (.md and .tex). Rename one.`);
+  return all
     .filter((p) => import.meta.env.DEV || !p.data.draft)
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || b.slug.localeCompare(a.slug));
 }
 
 export const formatDate = (d: Date) =>
@@ -27,6 +29,7 @@ export function texHeadings(html: string): Heading[] {
     const text = m[3]
       .replace(/<span class="katex-mathml">[\s\S]*?<\/span>/g, '')
       .replace(/<[^>]+>/g, '')
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
       .replace(/\s+/g, ' ')
       .trim();
     out.push({ depth: Number(m[1]), slug: m[2], text });

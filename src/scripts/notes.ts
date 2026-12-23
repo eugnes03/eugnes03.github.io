@@ -1,8 +1,9 @@
 // Reading aids on post pages: sidenotes and theorem previews. Styles live in src/styles/post.css.
 
-const WIDE = '(min-width: 82rem)';
+const WIDE = '(min-width: 72rem)';
 
-// Footnotes: copy each one next to its reference in the right margin. On narrow screens,
+// Footnotes: copy each one into the text at its reference, where it floats into the right margin
+// (src/styles/post.css). On narrow screens,
 // tapping the number opens the note under the line instead of jumping to the end.
 function setupSidenotes() {
   const article = document.querySelector<HTMLElement>('.post');
@@ -13,35 +14,22 @@ function setupSidenotes() {
 
   const notes = refs.map((ref, i) => {
     const source = document.getElementById(decodeURIComponent(ref.hash.slice(1)));
-    const note = document.createElement('aside');
+    const note = document.createElement('span');
     note.className = 'sidenote';
     note.setAttribute('aria-hidden', 'true');
     if (source) {
-      note.innerHTML = source.innerHTML;
+      // A <p> can't stand inside a paragraph, so unwrap it.
+      note.innerHTML = source.innerHTML.replace(/<p>/g, '').replace(/<\/p>/g, ' ');
       note.querySelectorAll('a.footnote-back, a[data-footnote-backref]').forEach((a) => a.remove());
     }
     const num = document.createElement('span');
     num.className = 'sidenote-num';
     num.textContent = String(i + 1);
-    (note.querySelector('p') ?? note).prepend(num);
-    body.appendChild(note);
+    note.prepend(num);
+    ref.closest('sup, a')?.after(note);
     return { ref, note };
   });
   article.classList.add('has-sidenotes');
-
-  // Line each note up with its reference, pushing it down if the one above is in the way.
-  const place = () => {
-    const base = body.getBoundingClientRect().top;
-    let floor = 0;
-    for (const { ref, note } of notes) {
-      const top = Math.max(ref.getBoundingClientRect().top - base, floor);
-      note.style.top = `${top}px`;
-      floor = top + note.offsetHeight + 14;
-    }
-  };
-  place();
-  document.fonts?.ready.then(place);
-  new ResizeObserver(place).observe(body);
 
   const wide = matchMedia(WIDE);
   for (const { ref, note } of notes) {

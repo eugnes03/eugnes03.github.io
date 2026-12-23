@@ -12,6 +12,7 @@ const postSchema = z.object({
   description: z.string().optional(),
   tags: z.array(z.string()).default([]),
   draft: z.boolean().default(false),
+  figure: z.string().optional(), // a name from public/figures, shown in lists and on the home page
 });
 
 // .tex posts: every file in src/content/posts ending in .tex, converted with Pandoc.
@@ -20,30 +21,39 @@ function texPosts(): Loader {
     name: 'tex-posts',
     load: async ({ store, parseData, generateDigest, watcher, logger }) => {
       const sync = async () => {
-        store.clear();
+        const entries = [];
         const files = (await readdir(POSTS_DIR)).filter((f) => f.endsWith('.tex'));
         for (const file of files) {
           const source = await readFile(join(POSTS_DIR, file), 'utf8');
           const { data, body } = splitFrontmatter(source);
           const id = file.replace(/\.tex$/, '');
+          // `watcher` only exists in `npm run dev`: warn there, stop the build otherwise.
+          const problem = (message: string) => {
+            if (!watcher) throw new Error(message);
+            logger.warn(`${file}: ${message}`);
+          };
           try {
             const parsed = await parseData({ id, data });
-            store.set({
+            entries.push({
               id,
               data: parsed,
               filePath: join(POSTS_DIR, file),
               digest: generateDigest(source),
-              rendered: { html: texToHtml(body) },
+              rendered: { html: texToHtml(body, problem) },
             });
           } catch (e) {
-            logger.error(`${file}: ${(e as Error).message}`);
-            throw e;
+            throw new Error(`${file}: ${(e as Error).message}`);
           }
         }
+        // Swap everything in at once, so a post that fails leaves the others in place.
+        store.clear();
+        for (const entry of entries) store.set(entry);
       };
       await sync();
-      watcher?.on('change', (path) => { if (path.endsWith('.tex')) sync(); });
-      watcher?.on('add', (path) => { if (path.endsWith('.tex')) sync(); });
+      const resync = (path: string) => {
+        if (/\.tex$|\/public\/figures\/.+\.svg$/.test(path)) sync().catch((e: Error) => logger.error(e.message));
+      };
+      for (const event of ['add', 'change', 'unlink'] as const) watcher?.on(event, resync);
     },
   };
 }
@@ -62,6 +72,7 @@ export const collections = {
       repo: z.string().url().optional(),
       link: z.string().url().optional(),
       status: z.string().optional(),
+      figure: z.string().optional(),
       order: z.number().default(100),
       featured: z.boolean().default(false),
     }),

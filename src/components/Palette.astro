@@ -18,8 +18,8 @@ const items = [
 ---
 <dialog class="palette" aria-label="Search" transition:persist="palette">
   <div class="box">
-    <input type="search" placeholder="Search posts and pages" autocomplete="off" spellcheck="false" aria-label="Search posts and pages" />
-    <ul role="listbox"></ul>
+    <input type="search" placeholder="Search posts and pages" autocomplete="off" spellcheck="false" aria-label="Search posts and pages" role="combobox" aria-expanded="true" aria-autocomplete="list" aria-controls="palette-list" />
+    <ul role="listbox" id="palette-list" aria-label="Results"></ul>
     <p class="ui foot"><span><kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>↵</kbd> to open</span><span><kbd>esc</kbd> to close</span></p>
   </div>
   <script type="application/json" set:html={JSON.stringify(items)} />
@@ -86,10 +86,12 @@ const items = [
         li.className = 'empty';
         li.textContent = 'Nothing matches. Try another word.';
         list.append(li);
+        input.removeAttribute('aria-activedescendant');
         return;
       }
       shown.forEach((item, i) => {
         const li = document.createElement('li');
+        li.id = `palette-${i}`;
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', String(i === sel));
         const t = document.createElement('span'); t.className = 't'; t.textContent = item.title;
@@ -99,10 +101,12 @@ const items = [
         li.addEventListener('click', () => go(item));
         list.append(li);
       });
+      input.setAttribute('aria-activedescendant', `palette-${sel}`);
     };
     const mark = () => {
       [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === sel)));
       list.children[sel]?.scrollIntoView({ block: 'nearest' });
+      input.setAttribute('aria-activedescendant', `palette-${sel}`);
     };
     const go = (item: Item) => { dialog.close(); navigate(item.href); };
     const open = () => { input.value = ''; sel = 0; render(); dialog.showModal(); input.focus(); };
@@ -112,6 +116,8 @@ const items = [
       if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(sel + 1, shown.length - 1); mark(); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(sel - 1, 0); mark(); }
       else if (e.key === 'Enter' && shown[sel]) { e.preventDefault(); go(shown[sel]); }
+      // A search field uses the first Esc to clear itself, so close by hand.
+      else if (e.key === 'Escape') { e.preventDefault(); dialog.close(); }
     });
     dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
     document.addEventListener('keydown', (e) => {

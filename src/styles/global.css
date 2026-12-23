@@ -6,20 +6,23 @@
   --sheet: #fdfdfb;
   --ink: #1c2330;
   --ink-2: #4b5466;
-  --ink-3: #848c9b;
+  --ink-3: #687080;
   --rule: #d5dad9;
   --rule-soft: #e4e7e5;
   --accent: #2d4f9e;
   --accent-soft: #e3e9f5;
   --select: #d7e0f2;
+  /* Figures: a paler accent, and lines that stay in the background. */
+  --fig-soft: #7d98d6;
+  --fig-faint: #b4bccb;
 
   --ui: "IBM Plex Sans", system-ui, sans-serif;
-  --text: "KaTeX_Main", "Latin Modern Roman", "Times New Roman", serif;
+  --text: "KaTeX_Main", "CMU Serif", "Latin Modern Roman", "Times New Roman", serif;
 
   --fs-ui: 0.8125rem;
   --fs-small: 0.9rem;
   --measure: 38rem;
-  --column: 40rem;
+  --column: 70rem;
   --dur: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   color-scheme: light;
@@ -30,12 +33,14 @@
     --sheet: #1a1f27;
     --ink: #e3e6eb;
     --ink-2: #aab2c0;
-    --ink-3: #6f7889;
+    --ink-3: #8a93a4;
     --rule: #2c333e;
     --rule-soft: #232932;
     --accent: #8fa9e6;
     --accent-soft: #233050;
     --select: #2b3a5c;
+    --fig-soft: #5b78bd;
+    --fig-faint: #5d6779;
       color-scheme: dark;
 }
 
@@ -45,12 +50,14 @@
     --sheet: #1a1f27;
     --ink: #e3e6eb;
     --ink-2: #aab2c0;
-    --ink-3: #6f7889;
+    --ink-3: #8a93a4;
     --rule: #2c333e;
     --rule-soft: #232932;
     --accent: #8fa9e6;
     --accent-soft: #233050;
     --select: #2b3a5c;
+    --fig-soft: #5b78bd;
+    --fig-faint: #5d6779;
       color-scheme: dark;
   }
 }
@@ -61,6 +68,7 @@ html { font-size: 100%; -webkit-text-size-adjust: 100%; }
 
 body {
   margin: 0;
+  overflow-x: clip; /* full-width figures are as wide as the window, scrollbar included */
   background: var(--sheet);
   color: var(--ink);
   font-family: var(--text);
@@ -83,12 +91,13 @@ a {
 }
 a:hover { text-decoration-color: currentColor; }
 
-/* One centred column. Posts add margins on either side for contents and sidenotes. */
+/* One centred column. Text keeps to its left side, figures and margin notes use the rest. */
 .page {
   width: min(var(--column), 100% - 2.5rem);
   margin: 0 auto;
   padding: 2rem 0 3rem;
 }
+@media (min-width: 72rem) { .page { width: min(var(--column), 100% - 4rem); } } /* room for theorem marks */
 
 .prose { max-width: var(--measure); }
 .prose p { margin: 0 0 1em; hyphens: auto; }
@@ -106,6 +115,13 @@ a:hover { text-decoration-color: currentColor; }
 .prose th, .prose td { border-bottom: 1px solid var(--rule); padding: 0.35em 0.8em 0.35em 0; text-align: left; }
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; margin: 1.1em 0; }
 .prose .katex { font-size: 1.04em; }
+
+/* Figures from figures/make.py. They carry their own colours, see the --fig variables above. */
+.fig { display: block; max-width: 100%; height: auto; margin: 1.6em auto; }
+.prose figure { margin: 2em 0; }
+.prose figure .fig { margin: 0 auto; }
+.prose figcaption { margin-top: 0.9rem; font-family: var(--ui); font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
+.prose figcaption b { font-weight: 500; color: var(--ink); }
 
 /* amsthm, as Organon sets it: run-in heads, results in italic, a small mark before the head. */
 .thm { margin: 1.4em 0; }
@@ -194,5 +210,17 @@ kbd {
 }
 
 /* Heading and intro line at the top of section pages (Writing, Work, tag pages). */
-.page-title { font-size: 2.2rem; font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
+.page-title { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.015em; font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
 .page-intro { color: var(--ink-2); margin: 0 0 2rem; max-width: var(--measure); }
+
+/* Paper is always light, and the interface stays on the screen. */
+@media print {
+  :root, :root[data-theme='dark'], :root:not([data-theme='light']) {
+    --sheet: #fff; --ink: #000; --ink-2: #333; --ink-3: #555; --rule: #bbb; --rule-soft: #ddd; --accent: #000;
+    color-scheme: light;
+  }
+  .site-header nav, .toc, .pager, footer, dialog { display: none !important; }
+  .prose img:is([src*='/images/tikz/'], .diagram) { filter: none !important; }
+  .page { width: auto; padding: 0; }
+  .thm, .katex-display, figure { break-inside: avoid; }
+}

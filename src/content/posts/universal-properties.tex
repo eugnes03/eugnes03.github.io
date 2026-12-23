@@ -3,6 +3,7 @@ title: "Universal Properties: What They're Actually Saying"
 date: "2026-07-30"
 description: "Universal properties look like arbitrary commuting diagrams until you see the one idea behind all of them, unique factorization through a distinguished object, for every possible comparison object."
 tags: [category-theory, algebra]
+figure: product
 ---
 
 \section{A definition that looks right and isn't}
@@ -19,6 +20,11 @@ Take $P = A = \mathbb{R}$ itself. Let $p_1 = \mathrm{id}_A$ and $p_2(x) = x^2$. 
 
 A product is supposed to do this: given any pair of compatible values, one for $A$ and one for $B$, you should be able to recover them both from a single point of $P$, and that point should be the only one that works. Let's test $P = \mathbb{R}$ against that.
 
+\begin{marginfigure}
+\includegraphics{figures/failed-product.svg}
+\caption{The maps $\mathrm{id}$ and $x^2$ only reach pairs on the parabola. A test that asks for $(3, 9)$ gets an answer. A test that asks for $(3, 5)$ gets none.}
+\end{marginfigure}
+
 Let $S = \{*\}$ be a single point, and suppose you're handed $f : S \to A$ with $f(*) = 3$. Now consider two candidates for $g : S \to B$.
 
 \textbf{Case $g(*) = 9$.} You're looking for $h : S \to P$ with $p_1(h(*)) = 3$ and $p_2(h(*)) = 9$. Since $p_1 = \mathrm{id}_A$, this forces $h(*) = 3$. Check the second condition: $p_2(3) = 3^2 = 9$. It works, and $h(*) = 3$ is the only value consistent with $p_1(h(*)) = 3$ in the first place, so $h$ is unique. So far, so good.
@@ -31,11 +37,14 @@ So the fix isn't to patch the definition with extra conditions on $p_1, p_2$. It
 
 \section{The actual universal property}
 
-\begin{definition}[Product]
-$P$, together with maps $p_1 : P \to A$ and $p_2 : P \to B$, is a product of $A$ and $B$ if for every object $S$ and every pair of maps $f : S \to A$, $g : S \to B$, there exists a unique map $h : S \to P$ (with $p_1 h = f$ and $p_2 h = g$) making the diagram below commute.
-\end{definition}
+\begin{marginfigure}
+\includegraphics{figures/product.svg}
+\caption{Any $f$ and $g$ out of $S$ pass through $P$, and $h$ is the only way to do it.}
+\end{marginfigure}
 
-\includegraphics[width=0.55\textwidth]{images/tikz/universal-property-product.png}
+\begin{definition}[Product]
+$P$, together with maps $p_1 : P \to A$ and $p_2 : P \to B$, is a product of $A$ and $B$ if for every object $S$ and every pair of maps $f : S \to A$, $g : S \to B$, there exists a unique map $h : S \to P$ (with $p_1 h = f$ and $p_2 h = g$) making the diagram commute.
+\end{definition}
 
 Read it as a promise: no matter what $S$ is, no matter what compatible data $(f, g)$ you throw at $A$ and $B$ from $S$, there is exactly one way to route that data through $P$. $P$ isn't defined by its internal contents, it's defined by being the unique bottleneck that every comparison object has to factor through. "Unique for every $S$" is not a side condition, it's the entire content of the definition. The failed attempt in Section 1 only checked one comparison object at a time and got lucky on some of them; the real definition demands the whole family of tests pass simultaneously, which is exactly the condition that pins down $P$ up to unique isomorphism.
 
@@ -43,11 +52,14 @@ Read it as a promise: no matter what $S$ is, no matter what compatible data $(f,
 
 Now a completely different construction, and watch the direction of the arrows.
 
+\begin{marginfigure}
+\includegraphics[width=0.75\textwidth]{figures/free-group.svg}
+\caption{The same promise with the arrows pointing out. Choose where the generators go, and $h$ is forced.}
+\end{marginfigure}
+
 \begin{definition}[Free group]
 Let $X$ be a set. A group $F$, together with a function $i : X \to F$, is the free group on $X$ if for every group $G$ and every function $\varphi : X \to G$, there exists a unique group homomorphism $h : F \to G$ such that $h \circ i = \varphi$.
 \end{definition}
-
-\includegraphics[width=0.4\textwidth]{images/tikz/universal-property-free-group.png}
 
 Concretely, $F$ is words in the letters of $X$ and their formal inverses, no relations beyond cancellation, and $i$ sends each element of $X$ to the corresponding one-letter word. The universal property says: to define a homomorphism out of $F$, it's enough, and it's forced, to say where the generators go. Pick images $\varphi(x) \in G$ for each $x \in X$, arbitrarily, with no constraints, and there is exactly one homomorphism $h : F \to G$ extending that choice. That's why it's called free: $F$ imposes no relations of its own, so specifying a map out of it is as unconstrained as specifying a function out of $X$.
 

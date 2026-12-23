@@ -15,6 +15,6 @@ const { Content } = await render(entry!);
 <style>
   .about { display: grid; grid-template-columns: 160px 1fr; gap: 2.5rem; align-items: start; }
   .portrait { width: 160px; height: 160px; object-fit: cover; border-radius: 3px; border: 1px solid var(--rule); filter: grayscale(0.15); }
-  .about :global(h1) { font-size: 2.2rem; font-weight: 400; margin: 0 0 1rem; }
+  .about :global(h1) { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1.1; font-weight: 400; margin: 0 0 1rem; }
   @media (max-width: 40rem) { .about { grid-template-columns: 1fr; gap: 1.5rem; } }
 </style>

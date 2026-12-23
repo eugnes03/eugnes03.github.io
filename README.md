@@ -16,6 +16,7 @@ src/
   lib/
     tex.js            .tex post -> HTML (theorem environments, Pandoc, KaTeX)
     macros.js         reads macros.tex for KaTeX
+    svg.js            puts figures into the page as SVG
     posts.ts          getPosts(), tags, headings
   pages/              one file per URL (writing/[slug].astro makes one page per post)
   layouts/Base.astro  the frame around every page
@@ -24,7 +25,8 @@ src/
   styles/             global.css (colours, type, theorems), post.css (sidenotes, previews)
   macros.tex          LaTeX macros for all posts
   site.ts             your name, links, menu, tag spellings
-public/               copied as is: PDFs, images, favicon
+public/               copied as is: PDFs, images, favicon, finished figures
+figures/              draws the figures, see below
 .github/workflows/    builds and deploys on every push to main
 ```
 
@@ -51,6 +53,7 @@ date: 2026-12-06
 description: "One sentence for the listing."
 tags: [probability]
 draft: false
+figure: hermite     # optional, a name from public/figures, shown on the home page and in lists
 ---
 
 \section{Introduction}
@@ -68,15 +71,46 @@ Supported: sections, math (via KaTeX), lists, quotes, `\emph`/`\textbf`, `\footn
 
 Images go in `public/images/` and are referenced as `\includegraphics[width=0.5\textwidth]{images/name.png}`. Diagrams in `public/images/tikz/` (black lines, transparent background) are flipped to light ink in dark mode automatically.
 
+Figures drawn with the toolkit (next section) go straight into the page and follow light and dark mode. With a caption they are numbered, and `\ref` to their label works:
+
+```latex
+\begin{figure}
+\includegraphics[width=0.8\textwidth]{figures/hermite.svg}
+\caption{Degree $n$ crosses zero $n$ times.}\label{fig:hermite}
+\end{figure}
+```
+
+Small figures go in the right margin with `marginfigure` in place of `figure`. Put it just before the paragraph it belongs to. On narrow screens it moves into the text.
+
+Mistakes that would show on the page (math KaTeX can't read, a `\ref` to nothing, LaTeX that Pandoc drops) stop `npm run build` and print a warning in `npm run dev`.
+
 **Markdown** (`.md`): same header, math with `$...$` and `$$...$$`, footnotes with `[^1]`. See `src/content/posts/markdown-template.md`.
 
-What you get for free on every post: a table of contents in the left margin once there are three or more sections, footnotes shown as sidenotes on wide screens (tap to open on phones), tag pages, the post in the ⌘K search and in the RSS feed.
+What you get for free on every post: a table of contents at the top of the right margin once there are three or more sections, footnotes shown as sidenotes on wide screens (tap to open on phones), tag pages, the post in the ⌘K search and in the RSS feed.
 
 Tags are lowercase with hyphens (`malliavin-calculus`) and are shown as "Malliavin calculus". Special spellings go in `TAG_LABELS` in `src/site.ts`.
 
 `draft: true` shows a post in `npm run dev` only.
 
 **Macros** for both formats live in `src/macros.tex`.
+
+## Draw a figure
+
+One Python file per figure in `figures/src/`, with a function `draw()`. Needs `numpy`.
+
+```bash
+cp figures/src/_template.py figures/src/my-figure.py
+python figures/make.py --watch      # rebuilds on save
+open figures/preview.html           # every figure, light and dark
+```
+
+The result is `public/figures/my-figure.svg`. To show it on the Figures page, add a line to `src/figures.ts`. Commit it with the post: GitHub only runs Node, not Python.
+
+- `figures/figkit.py` draws: `line`, `fill`, `bars`, `dots`, `arrow`, `circle`, `text`, `hline`, `vline`, and `fig.panels(3, ...)` for several plots side by side. Colours are roles. Use `accent` for the one thing to look at and `faint` or `muted` for the rest.
+- `figures/stochastic.py` simulates: Brownian motion on the line, on SO(3) and on U(n), and the heat kernel on the circle. Pass `np.random.default_rng(seed)` so a figure can be redrawn exactly.
+- `figures/src/name.tex` holds a `tikzpicture` or `tikzcd`, for commuting diagrams. Black follows the text colour and `accent` the site's blue. The first line, a comment, is the description for screen readers. Uses `dvisvgm` from MacTeX.
+- `--png` also writes a 1200 by 630 image for link previews (needs `pip install cairosvg`).
+- `python -m pytest figures` checks the simulations against theory.
 
 ## Add to the portfolio
 
@@ -103,7 +137,7 @@ Optional longer text.
 - CV: `src/content/pages/cv.md` (to offer a PDF again, put it at `public/files/cv.pdf` and link it from that page)
 - Name, email and links: `src/site.ts`
 - Colours and type: `src/styles/global.css`
-- Home page: `src/pages/index.astro`
+- Home page: `src/pages/index.astro`. The newest post and its figure lead. A drawing more than 2.2 times as wide as it is tall runs from edge to edge
 
 A new page is a new file in `src/pages/` (e.g. `src/pages/reading.astro` → `/reading/`).
 

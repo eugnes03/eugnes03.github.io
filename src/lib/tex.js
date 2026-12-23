@@ -1,8 +1,11 @@
 // Turns a .tex post into HTML: YAML header, theorem environments, Pandoc, then KaTeX.
+// Anything that would come out wrong on the page is reported through `problem`: it stops the
+// build, and prints a warning in `npm run dev`.
 import { spawnSync } from 'node:child_process';
 import { parse as parseYaml } from 'yaml';
 import katex from 'katex';
 import { katexMacros, macrosSource } from './macros.js';
+import { inlineSvg } from './svg.js';
 
 // Environment name -> printed head and the Organon mark it carries.
 const ENVS = {
@@ -45,10 +48,30 @@ function readOptional(src, i) {
   return null;
 }
 
+// Code is set aside first, so nothing below can touch it. Comments are dropped after that.
+function setAsideCode(body) {
+  const code = [];
+  const text = body.replace(
+    /\\begin\{(verbatim|lstlisting)\*?\}[\s\S]*?\\end\{\1\*?\}|\\verb\*?([^A-Za-z\s*])[^\n]*?\2/g,
+    (all) => `ZZCODE${code.push(all) - 1}ZZ`,
+  )
+    .replace(/^[ \t]*%.*(?:\n|$)/gm, '')
+    .replace(/(^|[^\\])((?:\\\\)*)%.*$/gm, '$1$2');
+  const restore = (s) => s.replace(/ZZCODE(\d+)ZZ/g, (_, i) => code[Number(i)]);
+  return { text, restore };
+}
+
+// "straight quotes" in text become LaTeX quotes, so Pandoc curls them the right way. Math is skipped.
+const curlQuotes = (tex) =>
+  tex.replace(
+    /\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])*\$|\\\[[\s\S]*?\\\]|\\\([\s\S]*?\\\)|"/g,
+    (m, i) => (m !== '"' ? m : /[\s([{~\u2013\u2014]/.test(tex[i - 1] ?? ' ') ? '``' : "''"),
+  );
+
 // Replaces theorem environments with plain-text markers Pandoc passes through untouched.
-function markEnvironments(body) {
+function markEnvironments(body, problem) {
   let out = '', last = 0, counter = 0;
-  const stack = [], labels = {};
+  const stack = [], labels = {}, anchors = new Set();
   ENV_RE.lastIndex = 0;
   let m;
   while ((m = ENV_RE.exec(body))) {
@@ -63,11 +86,15 @@ function markEnvironments(body) {
       if (opt) out += `ZZNAMEOPEN ${opt.text} ZZNAMECLOSE\n\n`;
     } else {
       const open = stack.pop();
+      if (open?.env !== env) problem(`\\end{${env}} has no matching \\begin{${env}}`);
       if (open && open.n) {
         // A \label inside this environment points at its number.
         const inner = out.slice(open.start);
         const lm = inner.match(/\\label\{([^}]+)\}/);
         if (lm) {
+          const anchor = slugLabel(lm[1]);
+          if (anchors.has(anchor)) problem(`\\label{${lm[1]}} clashes with another label`);
+          anchors.add(anchor);
           labels[lm[1]] = open.n;
           out = out.slice(0, open.start) + inner.replace(lm[0], '').replace(
             `ZZBEGIN-${open.env}-${open.n}ZZ`,
@@ -80,19 +107,21 @@ function markEnvironments(body) {
     last = ENV_RE.lastIndex;
   }
   out += body.slice(last);
-  // "straight quotes" in text become LaTeX quotes, so Pandoc curls them the right way.
-  out = out.replace(/(^|[\s(])"([^"\n$]+)"/g, "$1``$2''");
-  return out.replace(/\\ref\{([^}]+)\}/g, (all, key) =>
+  if (stack.length) problem(`\\begin{${stack.at(-1).env}} is never closed`);
+  return curlQuotes(out).replace(/\\ref\{([^}]+)\}/g, (all, key) =>
     labels[key] ? `ZZREF-${slugLabel(key)}-${labels[key]}ZZ` : all,
   );
 }
 
 const slugLabel = (s) => s.replace(/[^A-Za-z0-9]+/g, 'x');
 
-function runPandoc(tex) {
+// Pandoc says nothing about LaTeX it doesn't know, it just leaves it out. These are harmless.
+const LAYOUT = /^\\(?:noindent|[vh]space|[vh]fill|(?:small|med|big)skip|newpage|clearpage|centering|label|protect)\b/;
+
+function runPandoc(tex, problem) {
   const r = spawnSync(
     'pandoc',
-    ['--from=latex', '--to=html5', '--mathjax', '--wrap=none', '--shift-heading-level-by=1'],
+    ['--from=latex', '--to=html5', '--verbose', '--mathjax', '--wrap=none', '--shift-heading-level-by=1'],
     { input: tex, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   if (r.error) {
@@ -101,18 +130,28 @@ function runPandoc(tex) {
     return `<p class="build-note">${msg}</p>`;
   }
   if (r.status !== 0) throw new Error(`Pandoc failed:\n${r.stderr}`);
+  for (const [, skipped] of r.stderr.matchAll(/Skipped '([^']+)/g)) {
+    if (!LAYOUT.test(skipped)) problem(`Pandoc left out ${skipped.trim().slice(0, 60)}`);
+  }
+  if (tex.includes('\\cite')) problem('\\cite is not supported, write the reference as a link or footnote');
   return r.stdout;
 }
 
 const unescape = (s) =>
   s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
 
-function renderMath(html) {
+function renderMath(html, problem) {
   const macros = katexMacros();
-  const render = (tex, displayMode) =>
-    katex.renderToString(unescape(tex).replace(/\\label\{[^}]*\}/g, ''), {
-      displayMode, macros, throwOnError: false, strict: 'ignore',
-    });
+  const render = (source, displayMode) => {
+    const tex = unescape(source).replace(/\\label\{[^}]*\}/g, '');
+    const options = { displayMode, macros, strict: 'ignore' };
+    try {
+      return katex.renderToString(tex, options);
+    } catch (e) {
+      problem(e.message);
+      return katex.renderToString(tex, { ...options, throwOnError: false });
+    }
+  };
   return html
     .replace(/<span class="math display">\\\[([\s\S]*?)\\\]<\/span>/g, (_, t) => render(t, true))
     .replace(/<span class="math inline">\\\(([\s\S]*?)\\\)<\/span>/g, (_, t) => render(t, false));
@@ -143,7 +182,53 @@ function finishEnvironments(html) {
 const fixImages = (html) =>
   html.replace(/<img src="(?!\/|https?:)([^"]+)"/g, '<img src="/$1"');
 
-export function texToHtml(body) {
-  const tex = `${macrosSource()}\n${markEnvironments(body)}`;
-  return fixImages(finishEnvironments(renderMath(runPandoc(tex))));
+// A \ref or \eqref that points at nothing would print as "[name]".
+function checkRefs(html, problem) {
+  for (const [, key] of html.matchAll(/data-reference="([^"]*)"/g)) {
+    problem(`\\ref{${key}} points at nothing. Labels work inside theorems and figures`);
+  }
+  return html;
+}
+
+const stop = (message) => { throw new Error(message); };
+
+// \includegraphics{figures/x.svg} becomes the drawing itself, see svg.js.
+function inlineFigures(html, problem) {
+  return html.replace(/<img src="(\/figures\/[^"]+\.svg)"([^>]*)>/g, (img, src, rest) => {
+    const style = rest.match(/style="([^"]*)"/)?.[1];
+    try {
+      return inlineSvg(src, { style });
+    } catch (e) {
+      problem(e.message);
+      return img;
+    }
+  });
+}
+
+// Captions get "Figure 1." and \ref{...} to a \label inside a figure prints its number.
+function numberFigures(html) {
+  const numbers = {};
+  let n = 0;
+  html = html.replace(/<figure(?: id="([^"]*)")?[^>]*>[\s\S]*?<\/figure>/g, (figure, id) => {
+    if (!figure.includes('<figcaption')) return figure;
+    if (figure.includes('ZZMARGINZZ')) figure = figure.replace('<figure', '<figure class="in-margin"').replaceAll('ZZMARGINZZ', '');
+    n++;
+    if (id) numbers[id] = n;
+    return figure.replace(/<figcaption[^>]*>/, (tag) => `${tag}<b>Figure ${n}.</b> `);
+  });
+  return html.replace(/<a href="#[^"]*"[^>]*data-reference="([^"]*)"[^>]*>[^<]*<\/a>/g, (a, id) =>
+    numbers[id] ? `<a href="#${id}">${numbers[id]}</a>` : a,
+  );
+}
+
+export function texToHtml(body, problem = stop) {
+  const { text: source, restore } = setAsideCode(body);
+  // Margin figures travel through Pandoc as ordinary figures, with a mark in the caption.
+  const text = source.replace(/\\begin\{marginfigure\}([\s\S]*?)\\end\{marginfigure\}/g, (_, inner) => {
+    if (!inner.includes('\\caption{')) problem('a marginfigure needs a \\caption');
+    return `\\begin{figure}${inner.replace('\\caption{', '\\caption{ZZMARGINZZ')}\\end{figure}`;
+  });
+  const tex = `${macrosSource()}\n${restore(markEnvironments(text, problem))}`;
+  const html = finishEnvironments(renderMath(runPandoc(tex, problem), problem));
+  return checkRefs(numberFigures(inlineFigures(fixImages(html), problem)), problem);
 }

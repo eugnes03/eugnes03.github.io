@@ -32,8 +32,6 @@ if (post.kind === 'md') {
 ---
 <Base title={data.title} description={data.description}>
   <article class="post">
-    {headings.length >= 3 && <TableOfContents title={data.title} headings={headings} />}
-
     <header class="post-head" id="top">
       <h1 transition:name={`post-${post.slug}`}>{data.title}</h1>
       <p class="ui meta">
@@ -43,6 +41,7 @@ if (post.kind === 'md') {
     </header>
 
     <div class="prose post-body">
+      {headings.length >= 3 && <TableOfContents headings={headings} />}
       {Content ? <Content /> : <Fragment set:html={html} />}
     </div>
   </article>
@@ -59,7 +58,7 @@ if (post.kind === 'md') {
 
 <style>
   .post-head { margin-bottom: 2.75rem; scroll-margin-top: 2rem; }
-  h1 { font-size: clamp(1.9rem, 5vw, 2.6rem); font-weight: 400; line-height: 1.15; margin: 0; width: fit-content; }
+  h1 { font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 400; line-height: 1.07; letter-spacing: -0.015em; margin: 0; max-width: 15em; width: fit-content; text-wrap: balance; }
   .meta { margin: 0.9rem 0 0; display: flex; gap: 1.25rem; flex-wrap: wrap; color: var(--ink-3); }
   .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 4.5rem; padding-top: 1.5rem; border-top: 1px solid var(--rule-soft); }
   .pager a { color: var(--ink); text-decoration: none; line-height: 1.4; }

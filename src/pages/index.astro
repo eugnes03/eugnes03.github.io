@@ -1,55 +1,87 @@
 ---
-// Home page: intro, latest posts, featured work.
+// Home page: the newest post and its figure lead, then earlier posts, then featured work.
 import Base from '../layouts/Base.astro';
-import PostList from '../components/PostList.astro';
-import { getPosts } from '../lib/posts';
+import Figure from '../components/Figure.astro';
+import Tags from '../components/Tags.astro';
+import { figureRatio } from '../lib/svg.js';
+import { formatDate, getPosts } from '../lib/posts';
 import { getCollection } from 'astro:content';
 
-const posts = (await getPosts()).slice(0, 5);
+const [lead, ...rest] = await getPosts();
+const earlier = rest.slice(0, 4);
 const featured = (await getCollection('projects', (p) => p.data.featured))
   .sort((a, b) => a.data.order - b.data.order);
+const workFigure = featured.find((w) => w.data.figure)?.data.figure;
+// Wide drawings run from edge to edge, others stay in the column.
+const wide = lead?.data.figure && figureRatio(`/figures/${lead.data.figure}.svg`) > 2.2;
 ---
 <Base>
-  <section class="intro">
-    <h1>Eugen Nesbakken</h1>
-    <p class="lede">
-      Quantitative researcher in Oslo. I work in finance and keep doing mathematics on the side,
-      mostly stochastic analysis, probability on Lie groups and the algebra around them.
-      This is where I write things up as I learn them, and where my side projects end up.
-    </p>
-  </section>
+  <p class="lede">
+    Quantitative researcher and developer based in Oslo. I work with trading algorithms, but I still enjoy
+    everything mathematics has to offer. This website is a way of keeping myself accountable with my learning.
+  </p>
 
-  <section class="block">
-    <h2>Writing</h2>
-    {posts.length ? <PostList posts={posts} /> : <p class="ui">No posts yet.</p>}
-    <p class="ui more"><a href="/writing/">All writing</a></p>
-  </section>
+  {lead && (
+    <article class="lead">
+      {lead.data.figure && (
+        <a class:list={['drawing', { wide }]} href={`/writing/${lead.slug}/`} tabindex="-1"><Figure name={lead.data.figure} /></a>
+      )}
+      <div class="text">
+        <h1><a href={`/writing/${lead.slug}/`} transition:name={`post-${lead.slug}`}>{lead.data.title}</a></h1>
+        <div class="about">
+          <p>{lead.data.description}</p>
+          <p class="ui meta"><time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time><Tags tags={lead.data.tags.slice(0, 1)} /></p>
+        </div>
+      </div>
+    </article>
+  )}
+
+  {earlier.length > 0 && (
+    <section class="two rule" aria-label="Earlier posts">
+      {earlier.map((p) => (
+        <article>
+          {p.data.figure && <a class="thumb" href={`/writing/${p.slug}/`} tabindex="-1"><Figure name={p.data.figure} /></a>}
+          <h2><a href={`/writing/${p.slug}/`} transition:name={`post-${p.slug}`}>{p.data.title}</a></h2>
+          <p class="ui meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time><Tags tags={p.data.tags} /></p>
+        </article>
+      ))}
+    </section>
+  )}
 
   {featured.length > 0 && (
-    <section class="block">
-      <h2>Work</h2>
-      <ul class="work">
+    <section class="work" aria-label="Work">
+      {workFigure && <Figure name={workFigure} />}
+      <div class="two">
         {featured.map((w) => (
-          <li>
-            <a class="title" href={w.data.pdf ?? w.data.repo ?? w.data.link ?? '/work/'}>{w.data.title}</a>
-            <p class="desc">{w.data.summary}</p>
-          </li>
+          <article>
+            <h2><a href={w.data.pdf ?? w.data.repo ?? w.data.link ?? '/work/'}>{w.data.title}</a></h2>
+            <p>{w.data.summary}</p>
+          </article>
         ))}
-      </ul>
-      <p class="ui more"><a href="/work/">All work</a></p>
+      </div>
     </section>
   )}
 </Base>
 
 <style>
-  .intro { margin-bottom: 4.5rem; }
-  h1 { font-size: clamp(2.3rem, 6vw, 3.2rem); font-weight: 400; line-height: 1.1; margin: 0 0 1.25rem; letter-spacing: -0.01em; }
-  .lede { margin: 0; color: var(--ink-2); max-width: var(--measure); font-size: 1.1rem; line-height: 1.6; }
-  .block { margin-top: 4rem; }
-  h2 { font-family: var(--ui); font-size: var(--fs-ui); font-weight: 500; color: var(--ink-3); margin: 0 0 1.5rem; }
-  .more { margin: 2rem 0 0; }
-  .work { list-style: none; padding: 0; margin: 0; display: grid; gap: 2rem; }
-  .title { font-size: 1.15rem; font-weight: 700; color: var(--ink); text-decoration: none; }
-  .title:hover { color: var(--accent); }
-  .desc { margin: 0.35rem 0 0; color: var(--ink-2); font-size: 0.95rem; line-height: 1.55; max-width: var(--measure); }
+  .lede { margin: 0; max-width: 37em; color: var(--ink-2); }
+  .lead { margin-top: 2.25rem; }
+  .drawing { display: block; margin-bottom: 0.75rem; }
+  .drawing :global(.fig) { margin: 0 auto; width: min(100%, 40rem); max-height: 28rem; }
+  .drawing.wide { width: 100vw; margin-left: calc(50% - 50vw); }
+  .drawing.wide :global(.fig) { width: 100%; max-width: none; max-height: none; }
+  .text { display: flex; flex-wrap: wrap; gap: 1.25rem 4rem; align-items: flex-end; }
+  h1 { flex: 999 1 min(34rem, 100%); margin: 0; font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 400; line-height: 1.07; letter-spacing: -0.015em; text-wrap: balance; }
+  .about { flex: 1 1 17rem; padding-bottom: 0.3rem; }
+  .about p, .work p { margin: 0; color: var(--ink-2); }
+  h1 a, h2 a { color: var(--ink); text-decoration: none; }
+  h1 a:hover, h2 a:hover { color: var(--accent); }
+  h2 { margin: 0 0 0.5rem; font-size: 1.4rem; line-height: 1.25; text-wrap: balance; }
+  .about .meta, .meta { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--ink-3); }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 3.5rem 4rem; }
+  .rule { margin-top: 5.5rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
+  .thumb { display: grid; place-items: center; height: 16.5rem; margin-bottom: 1.25rem; }
+  .thumb :global(.fig) { width: min(100%, 27rem); max-height: 16.5rem; margin: 0; }
+  .work { margin-top: 5.5rem; }
+  .work > :global(.fig) { width: 100%; margin: 0 0 1.75rem; }
 </style>

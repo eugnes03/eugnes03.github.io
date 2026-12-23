@@ -3,6 +3,10 @@
 import 'katex/dist/katex.min.css';
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
+// The KaTeX font has no å, ö or é. Browsers fetch these only on pages that need one.
+import '@fontsource/cmu-serif/latin-500.css';
+import '@fontsource/cmu-serif/latin-500-italic.css';
+import '@fontsource/cmu-serif/latin-700.css';
 import '../styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
@@ -10,8 +14,8 @@ import Footer from '../components/Footer.astro';
 import Palette from '../components/Palette.astro';
 import { SITE } from '../site';
 
-interface Props { title?: string; description?: string; wide?: boolean; }
-const { title, description = SITE.description, wide = false } = Astro.props;
+interface Props { title?: string; description?: string; }
+const { title, description = SITE.description } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
 ---
 <!doctype html>

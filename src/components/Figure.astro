@@ -1,0 +1,7 @@
+---
+// One drawing from public/figures, by name.
+import { inlineSvg } from '../lib/svg.js';
+interface Props { name: string; }
+const { name } = Astro.props;
+---
+<Fragment set:html={inlineSvg(`/figures/${name}.svg`)} />

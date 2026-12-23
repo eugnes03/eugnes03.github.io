@@ -46,7 +46,7 @@ const { n = 10 } = Astro.props;
           for (let k = 0; k < n; k++) if (k !== j) drift += 1 / Math.tan((a - th[k]) / 2);
           const step = Math.max(-0.02, Math.min(0.02, 0.5 * s2 * drift * dt));
           return a + step + Math.sqrt(s2 * dt) * gauss();
-        });
+        }).sort((a, b) => a - b); // eigenvalues repel, so a swap is only the step being too coarse
       }
       paths.push(th.slice());
     }

@@ -9,6 +9,7 @@ export const SITE = {
 
 export const NAV = [
   { href: '/writing/', label: 'Writing' },
+  { href: '/figures/', label: 'Figures' },
   { href: '/work/', label: 'Work' },
   { href: '/about/', label: 'About' },
   { href: '/cv/', label: 'CV' },

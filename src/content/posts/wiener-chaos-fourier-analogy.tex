@@ -3,6 +3,7 @@ title: "The Wiener Chaos Decomposition, Explained Like a Fourier Series"
 date: "2026-07-30"
 description: "Wiener chaos decomposes random variables on Gaussian space by polynomial degree, the same way Fourier series decomposes functions by frequency."
 tags: [probability, malliavin-calculus, functional-analysis]
+figure: hermite
 ---
 
 \section{Introduction}
@@ -48,6 +49,11 @@ You can see this yourself by completing the square, $tx - t^2/2 = \tfrac12 x^2 -
 $$
 (n+1)H_{n+1}(x) = xH_n(x) - H_{n-1}(x).
 $$
+
+\begin{figure}
+\includegraphics{figures/hermite.svg}
+\caption{Hermite polynomials scaled to unit energy, under the square root of the Gaussian density. Degree $n$ crosses zero $n$ times, so it counts oscillations the way frequency does on the circle.}
+\end{figure}
 
 Here's the fact that actually does all the work, and it's the direct analogue of $\int_0^{2\pi} e^{in\theta} e^{-im\theta}\, d\theta = 0$ for $n \ne m$:
 
@@ -111,10 +117,6 @@ I find it genuinely useful to picture $X$ as a single vector sitting in this inf
 
 One thing worth flagging, because it tripped me up: it's tempting to think each chaos is built purely out of finite-degree polynomials in finitely many $W(h_i)$'s, full stop. Let $\mathcal P_n^0$ be the space of variables $p(W(h_1), \dots, W(h_k))$ with $\deg p \le n$, not yet closed, and $\mathcal P_n$ its $L^2$-closure. It's true that $\mathcal P_n = \bigoplus_{i=0}^n \mathcal H_i$, but the closure is not just a technicality; it's doing real work.
 
-\begin{example}[the closure is strictly bigger than $\mathcal P_n^0$]
-Let $e_1, e_2, \dots$ be orthonormal in $H$, so that $W(e_1), W(e_2), \dots$ are i.i.d.\ standard Gaussians, and pick $\sum_i c_i^2 < \infty$ with infinitely many $c_i \ne 0$. The partial sums $X_N = \sum_{i \le N} c_i W(e_i)$ live in $\mathcal P_1^0$, and if $X = \sum_i c_i W(e_i)$, then $E[(X-X_N)^2] = \sum_{i>N} c_i^2 \to 0$, so $X \in \mathcal P_1$. But $X$ genuinely depends on infinitely many directions at once, so it can't be written as $p(W(h_1), \dots, W(h_k))$ for any single finite family. So $X \in \mathcal P_1 \setminus \mathcal P_1^0$.
-\end{example}
-
 This is exactly the same phenomenon as an $L^2$ function on the circle whose Fourier series converges but which isn't itself a finite trigonometric polynomial. Closing the space is precisely what lets you admit these infinite, convergent superpositions.
 
 \section{An explicit basis, and the case that makes it all click}
@@ -130,7 +132,7 @@ This is a finite product (since $H_0 = 1$), and using the orthogonality lemma pl
 And here's the case that made the whole thing click for me: the simplest possible one.
 
 \begin{example}[$H = \mathbb{R}$]
-Take $(\Omega, \mathcal F, P) = (\mathbb{R}, \mathcal B(\mathbb{R}), \nu)$ with $\nu = N(0,1)$, and $H = \mathbb{R}$ with $W(h)(x) = hx$. The only unit vectors are $h = \pm1$. Here $\mathcal H_n$ is one-dimensional, spanned by $H_n(x)$, and Theorem \ref{chaos-decomp} says exactly this: the Hermite polynomials $\{H_n\}_{n\ge0}$ form a complete orthonormal system in $L^2(\mathbb{R}, \nu)$.
+Take $(\Omega, \mathcal F, P) = (\mathbb{R}, \mathcal B(\mathbb{R}), \nu)$ with $\nu = N(0,1)$, and $H = \mathbb{R}$ with $W(h)(x) = hx$. The only unit vectors are $h = \pm1$. Here $\mathcal H_n$ is one-dimensional, spanned by $H_n(x)$, and Theorem \ref{chaos-decomp} says exactly this: the Hermite polynomials $\{H_n\}_{n\ge0}$ form a complete orthogonal system in $L^2(\mathbb{R}, \nu)$.
 \end{example}
 
 That's a fact I already knew, Hermite polynomials as an orthogonal basis of $L^2$ of a Gaussian measure, and seeing it fall out of the general chaos decomposition as the one-dimensional case is what convinced me the analogy isn't just decoration. It's the same statement, one variable at a time, the way a single Fourier coefficient sits inside the full basis on a torus.
