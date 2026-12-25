@@ -1,27 +1,45 @@
 /* "Typeset", the Organon palette set for reading: a clean page, blue-black ink, one ink-blue accent.
+   Every colour is a shade of the accent (OKLCH hue 264).
    Text in Computer Modern, interface in IBM Plex Sans. */
 
 :root {
-  --paper: #eef0ec;
-  --sheet: #fdfdfb;
+  --paper: #edeff3;
+  --sheet: #fcfdff;
   --ink: #1c2330;
   --ink-2: #4b5466;
-  --ink-3: #687080;
-  --rule: #d5dad9;
-  --rule-soft: #e4e7e5;
+  --ink-3: #656d7c;
+  --rule: #d5d9e1;
+  --rule-soft: #e3e6ec;
   --accent: #2d4f9e;
   --accent-soft: #e3e9f5;
   --select: #d7e0f2;
   /* Figures: a paler accent, and lines that stay in the background. */
-  --fig-soft: #7d98d6;
+  --fig-soft: #7b99d6;
   --fig-faint: #b4bccb;
+
+  /* Shadows are a dark shade of the accent, not grey. */
+  --shadow: rgb(20 42 98 / 0.26);
+  /* From nothing to the page colour. The eased steps hide the edge a straight fade leaves. */
+  --fade-out: linear-gradient(
+    color-mix(in srgb, var(--sheet) 0%, transparent),
+    color-mix(in srgb, var(--sheet) 5%, transparent) 15%,
+    color-mix(in srgb, var(--sheet) 18%, transparent) 29%,
+    color-mix(in srgb, var(--sheet) 35%, transparent) 41%,
+    color-mix(in srgb, var(--sheet) 55%, transparent) 53%,
+    color-mix(in srgb, var(--sheet) 74%, transparent) 65%,
+    color-mix(in srgb, var(--sheet) 90%, transparent) 78%,
+    var(--sheet)
+  );
 
   --ui: "IBM Plex Sans", system-ui, sans-serif;
   --text: "KaTeX_Main", "CMU Serif", "Latin Modern Roman", "Times New Roman", serif;
 
-  --fs-ui: 0.8125rem;
-  --fs-small: 0.9rem;
+  --fs-ui: 0.875rem;
+  --fs-title: clamp(2.1rem, 5vw, 3.4rem);
+  /* Two columns on every page: text from the left edge, everything else from 42rem. */
   --measure: 38rem;
+  --aside: 28rem;
+  --gutter: 4rem;
   --column: 70rem;
   --dur: 160ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -29,35 +47,37 @@
 }
 
 :root[data-theme='dark'] {
-    --paper: #14181e;
-    --sheet: #1a1f27;
+    --paper: #15181e;
+    --sheet: #1b1f27;
     --ink: #e3e6eb;
-    --ink-2: #aab2c0;
-    --ink-3: #8a93a4;
-    --rule: #2c333e;
-    --rule-soft: #232932;
-    --accent: #8fa9e6;
-    --accent-soft: #233050;
-    --select: #2b3a5c;
-    --fig-soft: #5b78bd;
-    --fig-faint: #5d6779;
+    --ink-2: #abb2c0;
+    --ink-3: #9099aa;
+    --rule: #2d333e;
+    --rule-soft: #242932;
+    --accent: #8caae6;
+    --accent-soft: #223050;
+    --select: #2a3a5c;
+    --fig-soft: #5979bd;
+    --fig-faint: #5e6779;
+    --shadow: rgb(3 7 20 / 0.6);
       color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --paper: #14181e;
-    --sheet: #1a1f27;
+    --paper: #15181e;
+    --sheet: #1b1f27;
     --ink: #e3e6eb;
-    --ink-2: #aab2c0;
-    --ink-3: #8a93a4;
-    --rule: #2c333e;
-    --rule-soft: #232932;
-    --accent: #8fa9e6;
-    --accent-soft: #233050;
-    --select: #2b3a5c;
-    --fig-soft: #5b78bd;
-    --fig-faint: #5d6779;
+    --ink-2: #abb2c0;
+    --ink-3: #9099aa;
+    --rule: #2d333e;
+    --rule-soft: #242932;
+    --accent: #8caae6;
+    --accent-soft: #223050;
+    --select: #2a3a5c;
+    --fig-soft: #5979bd;
+    --fig-faint: #5e6779;
+    --shadow: rgb(3 7 20 / 0.6);
       color-scheme: dark;
   }
 }
@@ -74,12 +94,11 @@ body {
   font-family: var(--text);
   font-size: 1.1875rem;
   line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 ::selection { background: var(--select); }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 a {
   color: var(--accent);
@@ -99,28 +118,51 @@ a:hover { text-decoration-color: currentColor; }
 }
 @media (min-width: 72rem) { .page { width: min(var(--column), 100% - 4rem); } } /* room for theorem marks */
 
+/* The two columns. One column below 72rem, two equal ones in between with .even. */
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem var(--gutter); }
+@media (min-width: 48rem) { .split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3.5rem 3rem; } }
+@media (min-width: 72rem) { .split, .split.even { grid-template-columns: var(--measure) var(--aside); column-gap: var(--gutter); } }
+
+/* Small links and buttons. The highlight sticks out, so the words stay on the column's edge. */
+.chip {
+  display: inline-block;
+  margin: -0.3rem -0.55rem;
+  padding: 0.3rem 0.55rem;
+  border-radius: 6px;
+  color: var(--ink-2);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.chip:hover { background: var(--accent-soft); color: var(--ink); }
+
 .prose { max-width: var(--measure); }
 .prose p { margin: 0 0 1em; hyphens: auto; }
 .prose h2, .prose h3 { font-weight: 700; line-height: 1.25; margin: 2.2em 0 0.6em; }
 .prose h2 { font-size: 1.35rem; }
 .prose h3 { font-size: 1.12rem; }
-.prose blockquote { margin: 1.2em 0; padding: 0 0 0 1.25em; border-left: 2px solid var(--rule); color: var(--ink-2); }
+.prose blockquote { margin: 1.2em 0; margin-left: -1rem; padding: 0 0 0 calc(1rem - 2px); border-left: 2px solid var(--rule); color: var(--ink-2); }
 .prose img { max-width: 100%; height: auto; display: block; margin: 1.6em auto; }
 .prose ul, .prose ol { padding-left: 1.4em; margin: 0 0 1em; }
 .prose li { margin: 0.25em 0; }
-.prose code { font-size: 0.85em; background: var(--rule-soft); padding: 0.1em 0.3em; border-radius: 3px; }
-.prose pre { overflow-x: auto; font-size: 0.85rem; background: var(--rule-soft); padding: 1rem; border-radius: 4px; }
-.prose pre code { background: none; padding: 0; }
+.prose code { font-size: 0.85em; background: var(--rule-soft); padding: 0.1em 0.3em; margin: 0 -0.15em; border-radius: 3px; }
+.prose pre { margin: 1.2em -1rem; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9rem; background: var(--rule-soft); border-radius: 6px; }
+.prose pre code { background: none; padding: 0; margin: 0; font-size: 1em; }
 .prose table { border-collapse: collapse; margin: 1.2em 0; font-size: 0.95em; }
 .prose th, .prose td { border-bottom: 1px solid var(--rule); padding: 0.35em 0.8em 0.35em 0; text-align: left; }
+/* src/scripts/notes.ts fits formulas that are wider than the text. The scrollbar is for pages without scripts. */
 .prose .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; margin: 1.1em 0; }
+.prose .katex-display.broken > .katex { white-space: normal; }
+.prose .katex-display.broken .base { margin-block: 0.2em; }
 .prose .katex { font-size: 1.04em; }
 
 /* Figures from figures/make.py. They carry their own colours, see the --fig variables above. */
 .fig { display: block; max-width: 100%; height: auto; margin: 1.6em auto; }
+/* A drawing in a list: as wide as fits, no taller than --tall, on the column's left edge. */
+.drawing .fig { width: min(100%, var(--tall, 100vh) * var(--ratio)); margin: 0; }
 .prose figure { margin: 2em 0; }
 .prose figure .fig { margin: 0 auto; }
-.prose figcaption { margin-top: 0.9rem; font-family: var(--ui); font-size: 0.875rem; line-height: 1.5; color: var(--ink-2); }
+.prose figcaption { margin-top: 0.9rem; font-family: var(--ui); font-size: 0.9375rem; line-height: 1.5; color: var(--ink-2); }
 .prose figcaption b { font-weight: 500; color: var(--ink); }
 
 /* amsthm, as Organon sets it: run-in heads, results in italic, a small mark before the head. */
@@ -148,10 +190,10 @@ a:hover { text-decoration-color: currentColor; }
   margin-top: 0.45em;
   border: 1px solid var(--ink);
 }
-.build-note { font-family: var(--ui); font-size: var(--fs-ui); color: var(--ink-2); border: 1px dashed var(--rule); padding: 0.75rem 1rem; }
+.build-note { font-family: var(--ui); font-size: var(--fs-ui); color: var(--ink-2); border: 1px dashed var(--rule); margin-inline: -1rem; padding: 0.75rem 1rem; }
 
 /* Footnotes. On wide screens a script moves them into the right margin as sidenotes. */
-.footnotes, section[data-footnotes] { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--rule-soft); font-size: 0.9em; color: var(--ink-2); }
+.footnotes, section[data-footnotes] { margin-top: 3rem; font-size: 0.95em; color: var(--ink-2); }
 .footnotes hr { display: none; }
 .footnotes h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .footnote-ref a, a.footnote-ref, sup a[data-footnote-ref] { text-decoration: none; }
@@ -166,8 +208,9 @@ a:hover { text-decoration-color: currentColor; }
   background: none;
   border: 1px solid var(--rule);
   border-radius: 6px;
-  height: 2rem;
+  height: 2.25rem;
   padding: 0 0.85rem;
+  white-space: nowrap;
   cursor: pointer;
   transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
 }
@@ -179,10 +222,14 @@ a:hover { text-decoration-color: currentColor; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  * { transition-duration: 0ms !important; animation-duration: 0ms !important; }
+  *, *::before, *::after, ::backdrop { transition-duration: 0ms !important; animation-duration: 0ms !important; }
 }
 
-/* Page transitions: titles glide between list and post. Nothing moves for reduced motion. */
+/* While light and dark cross-fade, nothing else moves: one fade of the whole page stays smooth. */
+.switching *, .switching *::before, .switching *::after { transition: none !important; }
+
+/* Page transitions: the page fades as one piece and titles glide between list and post. Nothing moves
+   for reduced motion. */
 ::view-transition-group(*) { animation-duration: 320ms; animation-timing-function: var(--ease); }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
@@ -190,7 +237,8 @@ a:hover { text-decoration-color: currentColor; }
 
 kbd {
   font-family: var(--ui);
-  font-size: 0.72rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--rule);
   border-bottom-width: 2px;
@@ -210,7 +258,7 @@ kbd {
 }
 
 /* Heading and intro line at the top of section pages (Writing, Work, tag pages). */
-.page-title { font-size: clamp(2.4rem, 5vw, 3.6rem); letter-spacing: -0.015em; font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
+.page-title { font-size: var(--fs-title); letter-spacing: -0.015em; font-weight: 400; line-height: 1.15; margin: 0 0 0.75rem; }
 .page-intro { color: var(--ink-2); margin: 0 0 2rem; max-width: var(--measure); }
 
 /* Paper is always light, and the interface stays on the screen. */

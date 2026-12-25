@@ -15,7 +15,8 @@ export function inlineSvg(src, { style = '', alt = '' } = {}) {
     .trim()
     .replace(/^<svg[^>]*>/, (tag) => {
       if (alt) tag = tag.replace(/ aria-label="[^"]*"/, '').replace('<svg', `<svg aria-label="${escape(alt)}"`);
-      return tag.replace('<svg', `<svg class="fig"${style ? ` style="${escape(style)}"` : ''}`);
+      const [, , w, h] = tag.match(/viewBox="([^"]+)"/)[1].split(/[ ,]+/).map(Number);
+      return tag.replace('<svg', `<svg class="fig" style="--ratio: ${(w / h).toFixed(3)}${style ? `; ${escape(style)}` : ''}"`);
     });
 }
 

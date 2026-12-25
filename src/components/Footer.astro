@@ -3,28 +3,17 @@
 import { SITE } from '../site';
 const year = new Date().getFullYear();
 ---
-<footer class="ui">
+<footer class="ui split">
   <span>© {year} {SITE.name}. Set in Computer Modern.</span>
   <span class="links">
-    <a href={`mailto:${SITE.email}`}>Email</a>
-    <a href={SITE.github}>GitHub</a>
-    <a href={SITE.linkedin}>LinkedIn</a>
-    <a href="/rss.xml">RSS</a>
+    <a class="chip" href={`mailto:${SITE.email}`}>Email</a>
+    <a class="chip" href={SITE.github}>GitHub</a>
+    <a class="chip" href={SITE.linkedin}>LinkedIn</a>
+    <a class="chip" href="/rss.xml">RSS</a>
   </span>
 </footer>
 
 <style>
-  footer {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin-top: 4rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--rule-soft);
-    color: var(--ink-3);
-  }
-  .links { display: flex; gap: 1rem; }
-  a { color: var(--ink-2); text-decoration: none; }
-  a:hover { color: var(--accent); }
+  footer { margin-top: 5rem; padding-top: 1.25rem; border-top: 1px solid var(--rule-soft); color: var(--ink-3); }
+  .links { display: flex; gap: 1.4rem; }
 </style>

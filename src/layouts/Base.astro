@@ -12,11 +12,18 @@ import { ClientRouter } from 'astro:transitions';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Palette from '../components/Palette.astro';
-import { SITE } from '../site';
+import { SITE, tagLabel } from '../site';
 
-interface Props { title?: string; description?: string; }
-const { title, description = SITE.description } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string; // a name from src/pages/og, for link previews
+  article?: { date: Date; tags: string[] };
+}
+const { title, description = SITE.description, image = 'home', article } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const url = new URL(Astro.url.pathname, Astro.site);
+const preview = new URL(`/og/${image}.png`, Astro.site);
 ---
 <!doctype html>
 <html lang="en">
@@ -25,11 +32,21 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <meta property="og:title" content={fullTitle} />
+    <meta name="author" content={SITE.name} />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    <meta property="og:url" content={url} />
+    <meta property="og:title" content={title ?? SITE.name} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={preview} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {article && <meta property="article:published_time" content={article.date.toISOString()} />}
+    {article?.tags.map((t) => <meta property="article:tag" content={tagLabel(t)} />)}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={url} />
     <ClientRouter fallback="swap" />
     <script is:inline>
       // Apply the saved theme before the first paint, and again after each page swap.
@@ -48,7 +65,7 @@ const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
   <body>
     <div class="page">
       <Header />
-      <main transition:animate="fade"><slot /></main>
+      <main><slot /></main>
       <Footer />
     </div>
     <Palette />

@@ -21,7 +21,7 @@ src/
   pages/              one file per URL (writing/[slug].astro makes one page per post)
   layouts/Base.astro  the frame around every page
   components/         header, footer, post list, table of contents, search
-  scripts/notes.ts    sidenotes and theorem previews on post pages
+  scripts/notes.ts    sidenotes, theorem previews and formulas that fit the screen
   styles/             global.css (colours, type, theorems), post.css (sidenotes, previews)
   macros.tex          LaTeX macros for all posts
   site.ts             your name, links, menu, tag spellings
@@ -106,10 +106,10 @@ open figures/preview.html           # every figure, light and dark
 
 The result is `public/figures/my-figure.svg`. To show it on the Figures page, add a line to `src/figures.ts`. Commit it with the post: GitHub only runs Node, not Python.
 
-- `figures/figkit.py` draws: `line`, `fill`, `bars`, `dots`, `arrow`, `circle`, `text`, `hline`, `vline`, and `fig.panels(3, ...)` for several plots side by side. Colours are roles. Use `accent` for the one thing to look at and `faint` or `muted` for the rest.
+- `figures/figkit.py` draws: `line`, `fill`, `bars`, `dots`, `arrow`, `circle`, `text`, `hline`, `vline`, and `fig.panels(3, ...)` for several plots side by side. `with fig.fade(0.3):` fades several lines as one piece. Colours are roles. Use `accent` for the one thing to look at and `faint` or `muted` for the rest.
 - `figures/stochastic.py` simulates: Brownian motion on the line, on SO(3) and on U(n), and the heat kernel on the circle. Pass `np.random.default_rng(seed)` so a figure can be redrawn exactly.
-- `figures/src/name.tex` holds a `tikzpicture` or `tikzcd`, for commuting diagrams. Black follows the text colour and `accent` the site's blue. The first line, a comment, is the description for screen readers. Uses `dvisvgm` from MacTeX.
-- `--png` also writes a 1200 by 630 image for link previews (needs `pip install cairosvg`).
+- `figures/src/name.tex` holds a `tikzpicture` or `tikzcd`, for commuting diagrams. Black follows the text colour and `accent` the site's blue. The first line, a comment, is the description for screen readers. Uses `dvisvgm` from MacTeX, Ghostscript is not needed.
+- `--png` also writes a 1200 by 630 image (needs `pip install cairosvg`). Link previews don't need it: the build draws them from each post's `figure`, see `src/pages/og/`.
 - `python -m pytest figures` checks the simulations against theory.
 
 ## Add to the portfolio

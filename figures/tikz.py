@@ -3,6 +3,8 @@
 Black becomes the ink colour and the colour `accent` becomes the accent, in light and dark mode.
 Start the file with a comment that says what the picture shows: it becomes the alt text.
 Uses latex + dvisvgm (both come with MacTeX), or pdflatex + pdftocairo if dvisvgm is missing.
+With dvisvgm, TikZ writes its lines as SVG. Otherwise it writes PostScript, which dvisvgm leaves out
+without a word if it can't find Ghostscript: the arrows disappear and their labels pile up.
 """
 from __future__ import annotations
 
@@ -16,7 +18,7 @@ from pathlib import Path
 from figkit import colour
 
 MACROS = Path(__file__).resolve().parent.parent / "src" / "macros.tex"
-PREAMBLE = r"""\documentclass[border=2pt]{standalone}
+PREAMBLE = r"""\documentclass[%sborder=2pt]{standalone}
 \usepackage{amsmath,amssymb,tikz,tikz-cd}
 \usetikzlibrary{arrows.meta,calc,positioning}
 \definecolor{accent}{RGB}{45,79,158}
@@ -42,17 +44,20 @@ def tikz_svg(path: Path) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         macros = MACROS.read_text(encoding="utf8") if MACROS.exists() else ""
         macros = macros.replace(r"\newcommand", r"\providecommand")  # LaTeX already has a few of them
-        (Path(tmp) / "f.tex").write_text(PREAMBLE % (macros, source), encoding="utf8")
+        dvisvgm = shutil.which("dvisvgm")
+        (Path(tmp) / "f.tex").write_text(PREAMBLE % ("dvisvgm," if dvisvgm else "", macros, source), encoding="utf8")
         tex = ["-interaction=nonstopmode", "-halt-on-error", "f.tex"]
-        if shutil.which("dvisvgm"):
+        if dvisvgm:
             _run(["latex", *tex], tmp)
-            _run(["dvisvgm", "--no-fonts", "--exact-bbox", "-o", "f.svg", "f.dvi"], tmp)
+            _run(["dvisvgm", "--no-fonts", "--bbox=papersize", "-o", "f.svg", "f.dvi"], tmp)
         elif shutil.which("pdftocairo"):
             _run(["pdflatex", *tex], tmp)
             _run(["pdftocairo", "-svg", "f.pdf", "f.svg"], tmp)
         else:
             raise RuntimeError("needs dvisvgm (part of MacTeX) or pdftocairo (brew install poppler)")
         svg = (Path(tmp) / "f.svg").read_text(encoding="utf8")
+    if re.search(r"\\(arrow|ar|draw)\b", source) and "stroke" not in svg:
+        raise RuntimeError("the lines are missing from the drawing")
     return _theme(svg, alt[1].strip(), path.stem)
 
 

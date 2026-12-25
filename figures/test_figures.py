@@ -1,4 +1,6 @@
 """python -m pytest figures      The simulations against what the theory says, and the drawing code."""
+import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -8,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parent))
 from figkit import Figure, _label, _path, simplify
 from stochastic import brownian, circle_kernel, rotations, unitary_angles
+from tikz import tikz_svg
 
 
 def test_brownian_variance():
@@ -51,6 +54,15 @@ def test_path_and_simplify():
     assert len(small) < 120
     # 0.2 is measured across the curve, so along y it can be larger by the steepest slope, 40/9.
     assert np.abs(np.interp(x, *small.T) - pts[:, 1]).max() < 0.2 * np.hypot(1, 40 / 9)
+
+
+def test_diagrams_keep_their_arrows():
+    if not shutil.which("latex"):
+        pytest.skip("needs LaTeX")
+    svg = tikz_svg(Path(__file__).parent / "src" / "product.tex")
+    x, y, w, h = map(float, re.search(r'viewBox="([^"]+)"', svg)[1].split())
+    assert w / h == pytest.approx(1.93, abs=0.03)
+    assert svg.count("stroke-dasharray") >= 1 and "var(--accent" in svg
 
 
 def test_svg_is_themed_and_labelled():

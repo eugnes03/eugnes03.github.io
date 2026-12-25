@@ -12,19 +12,13 @@ const tags = await getTags();
   <p class="page-intro">Essays and notes, mostly mathematics. Written to understand something, then cleaned up enough to share.</p>
   {tags.length > 1 && (
     <nav class="ui tag-index" aria-label="Topics">
-      {tags.map(([t, n]) => <a href={`/writing/tags/${t}/`}>{tagLabel(t)} <span>{n}</span></a>)}
+      {tags.map(([t, n]) => <a class="chip" href={`/writing/tags/${t}/`}>{tagLabel(t)} <span>{n}</span></a>)}
     </nav>
   )}
   {posts.length ? <PostList posts={posts} /> : <p class="ui">No posts yet.</p>}
 </Base>
 
 <style>
-  .tag-index { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 3rem; }
-  .tag-index a {
-    color: var(--ink-2); text-decoration: none;
-    padding: 0.2rem 0.65rem; border: 1px solid var(--rule); border-radius: 999px;
-    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-  }
-  .tag-index a:hover { background: var(--accent-soft); color: var(--ink); }
+  .tag-index { display: flex; flex-wrap: wrap; gap: 0.6rem 1.4rem; margin-bottom: 4rem; }
   .tag-index span { color: var(--ink-3); margin-left: 0.2rem; }
 </style>

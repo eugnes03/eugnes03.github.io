@@ -25,6 +25,6 @@ def draw():
         ax.dots(0, g(n, 0.0), role, r=3)
     ax.line(z, np.exp(-(z**2) / 2) / np.sqrt(2 * np.pi), "accent", 2.4)
     ax.dots(0, 1 / np.sqrt(2 * np.pi), r=4.5)
-    ax.text(-1.25, 0.555, "n = 2", "muted", 15, anchor="end")
-    ax.text(1.35, 0.3, "N(0, 1)", "accent", 17, anchor="start")
+    ax.text(-1.25, 0.545, "n = 2", "muted", 22, anchor="end")
+    ax.text(1.35, 0.3, "N(0, 1)", "accent", 23, anchor="start")
     return fig

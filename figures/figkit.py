@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import html
 import re
+from contextlib import contextmanager
 from pathlib import Path
 
 import numpy as np
@@ -20,12 +21,12 @@ import numpy as np
 # role -> (CSS variable on the site, value used outside the site)
 ROLES = {
     "accent": ("--accent", "#2d4f9e"),
-    "soft": ("--fig-soft", "#7d98d6"),
+    "soft": ("--fig-soft", "#7b99d6"),
     "ink": ("--ink", "#1c2330"),
-    "muted": ("--ink-3", "#687080"),
+    "muted": ("--ink-3", "#656d7c"),
     "faint": ("--fig-faint", "#b4bccb"),
-    "rule": ("--rule", "#d5dad9"),
-    "paper": ("--sheet", "#fdfdfb"),
+    "rule": ("--rule", "#d5d9e1"),
+    "paper": ("--sheet", "#fcfdff"),
 }
 MATH_FONT = "KaTeX_Math, 'Latin Modern Math', serif"
 TEXT_FONT = "KaTeX_Main, 'CMU Serif', serif"
@@ -147,6 +148,18 @@ class Figure:
         """`n` axes side by side, on the same scale."""
         w = (self.width - gap * (n - 1)) / n
         return [self.axes(x, y, (i * (w + gap), 0, i * (w + gap) + w, self.height), equal) for i in range(n)]
+
+    @contextmanager
+    def fade(self, opacity: float):
+        """Fades everything drawn inside as one piece, so it doesn't get darker where lines cross:
+
+            with fig.fade(0.3):
+                ax.line(...)
+                ax.line(...)
+        """
+        self.parts.append(f'<g opacity="{opacity}">')
+        yield
+        self.parts.append("</g>")
 
     def svg(self, resolve: bool = False) -> str:
         """`resolve` writes plain colours instead of CSS variables, for use outside the site."""

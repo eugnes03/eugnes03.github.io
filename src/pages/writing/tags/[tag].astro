@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const posts = (await getPosts()).filter((p) => p.data.tags.includes(tag!));
 ---
-<Base title={tagLabel(tag!)}>
+<Base title={tagLabel(tag!)} description={`Posts about ${tagLabel(tag!).toLowerCase()} by Eugen Nesbakken.`}>
   <p class="ui back"><a href="/writing/">All writing</a></p>
   <h1 class="page-title">{tagLabel(tag!)}</h1>
   <p class="ui count">{posts.length} {posts.length === 1 ? 'post' : 'posts'}</p>

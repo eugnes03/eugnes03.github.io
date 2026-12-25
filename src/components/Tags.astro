@@ -6,12 +6,11 @@ const { tags } = Astro.props;
 ---
 {tags.length > 0 && (
   <span class="tags">
-    {tags.map((t) => <a href={`/writing/tags/${t}/`}>{tagLabel(t)}</a>)}
+    {tags.map((t) => <a class="chip" href={`/writing/tags/${t}/`}>{tagLabel(t)}</a>)}
   </span>
 )}
 
 <style>
-  .tags { display: inline-flex; gap: 0.75rem; flex-wrap: wrap; }
-  a { color: var(--ink-3); text-decoration: none; }
-  a:hover { color: var(--accent); }
+  .tags { display: inline-flex; gap: 0.25rem 1.1rem; flex-wrap: wrap; }
+  a { color: var(--ink-3); }
 </style>

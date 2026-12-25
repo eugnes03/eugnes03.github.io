@@ -11,8 +11,8 @@ const items = [
   ...posts.map((p) => ({
     title: p.data.title,
     href: `/writing/${p.slug}/`,
-    hint: p.data.tags.map(tagLabel).join(', ') || 'Post',
-    text: p.data.description ?? '',
+    hint: 'Post',
+    text: `${p.data.tags.map(tagLabel).join(' ')} ${p.data.description ?? ''}`,
   })),
 ];
 ---
@@ -34,11 +34,14 @@ const items = [
     border-radius: 10px;
     background: var(--sheet);
     color: var(--ink);
-    box-shadow: 0 30px 80px -30px color-mix(in srgb, var(--ink) 45%, transparent);
+    box-shadow: 0 30px 80px -30px var(--shadow);
   }
-  .palette::backdrop { background: color-mix(in srgb, var(--ink) 18%, transparent); backdrop-filter: blur(2px); }
+  .palette::backdrop { background: var(--shadow); }
+  /* The box fades as one piece, and the shade behind it at the same pace. */
   .palette[open] { animation: pop 160ms var(--ease); }
+  .palette[open]::backdrop { animation: shade 160ms var(--ease); }
   @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(0.99); } }
+  @keyframes shade { from { opacity: 0; } }
   input {
     width: 100%;
     border: 0;
@@ -48,8 +51,9 @@ const items = [
     font-size: 1.05rem;
     background: none;
     color: var(--ink);
-    outline: none;
+    border-radius: 9px 9px 0 0;
   }
+  input:focus-visible { outline-offset: -3px; }
   input::-webkit-search-cancel-button { display: none; }
   ul { list-style: none; margin: 0; padding: 0.4rem; max-height: 50vh; overflow-y: auto; }
   ul :global(li) { padding: 0.55rem 0.7rem; border-radius: 6px; cursor: pointer; display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }

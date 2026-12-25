@@ -8,7 +8,7 @@ const { headings } = Astro.props;
   <nav>
     <ol>
       {headings.map((h) => (
-        <li class={`d${h.depth}`}><a href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>
+        <li class={`d${h.depth}`}><a class="chip" href={`#${h.slug}`} data-slug={h.slug}>{h.text}</a></li>
       ))}
     </ol>
   </nav>
@@ -17,16 +17,8 @@ const { headings } = Astro.props;
 <style>
   .toc { display: none; }
   @media (min-width: 72rem) { .toc { display: block; } }
-  ol { list-style: none; padding: 0; margin: 0; border-left: 1px solid var(--rule-soft); }
-  li a {
-    display: block;
-    padding: 0.28rem 0 0.28rem 0.9rem;
-    margin-left: -1px;
-    border-left: 1px solid transparent;
-    color: var(--ink-2);
-    text-decoration: none;
-    line-height: 1.4;
-  }
-  li.d3 a { padding-left: 1.7rem; }
-  li a:hover { color: var(--ink); }
+  ol { list-style: none; padding: 0; margin: 0; }
+  li + li { margin-top: 0.45rem; }
+  li a { white-space: normal; line-height: 1.4; }
+  li.d3 a { padding-left: 1.55rem; }
 </style>

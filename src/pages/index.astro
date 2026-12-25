@@ -24,9 +24,9 @@ const wide = lead?.data.figure && figureRatio(`/figures/${lead.data.figure}.svg`
   {lead && (
     <article class="lead">
       {lead.data.figure && (
-        <a class:list={['drawing', { wide }]} href={`/writing/${lead.slug}/`} tabindex="-1"><Figure name={lead.data.figure} /></a>
+        <a class:list={['hero', { wide }]} href={`/writing/${lead.slug}/`} tabindex="-1"><Figure name={lead.data.figure} /></a>
       )}
-      <div class="text">
+      <div class="text split">
         <h1><a href={`/writing/${lead.slug}/`} transition:name={`post-${lead.slug}`}>{lead.data.title}</a></h1>
         <div class="about">
           <p>{lead.data.description}</p>
@@ -37,10 +37,10 @@ const wide = lead?.data.figure && figureRatio(`/figures/${lead.data.figure}.svg`
   )}
 
   {earlier.length > 0 && (
-    <section class="two rule" aria-label="Earlier posts">
+    <section class="split even earlier" aria-label="Earlier posts">
       {earlier.map((p) => (
         <article>
-          {p.data.figure && <a class="thumb" href={`/writing/${p.slug}/`} tabindex="-1"><Figure name={p.data.figure} /></a>}
+          {p.data.figure && <a class="drawing" href={`/writing/${p.slug}/`} tabindex="-1"><Figure name={p.data.figure} /></a>}
           <h2><a href={`/writing/${p.slug}/`} transition:name={`post-${p.slug}`}>{p.data.title}</a></h2>
           <p class="ui meta"><time datetime={p.data.date.toISOString()}>{formatDate(p.data.date)}</time><Tags tags={p.data.tags} /></p>
         </article>
@@ -50,8 +50,8 @@ const wide = lead?.data.figure && figureRatio(`/figures/${lead.data.figure}.svg`
 
   {featured.length > 0 && (
     <section class="work" aria-label="Work">
-      {workFigure && <Figure name={workFigure} />}
-      <div class="two">
+      {workFigure && <div class="drawing"><Figure name={workFigure} /></div>}
+      <div class="split even">
         {featured.map((w) => (
           <article>
             <h2><a href={w.data.pdf ?? w.data.repo ?? w.data.link ?? '/work/'}>{w.data.title}</a></h2>
@@ -64,24 +64,22 @@ const wide = lead?.data.figure && figureRatio(`/figures/${lead.data.figure}.svg`
 </Base>
 
 <style>
-  .lede { margin: 0; max-width: 37em; color: var(--ink-2); }
+  .lede { margin: 0; max-width: var(--measure); color: var(--ink-2); }
   .lead { margin-top: 2.25rem; }
-  .drawing { display: block; margin-bottom: 0.75rem; }
-  .drawing :global(.fig) { margin: 0 auto; width: min(100%, 40rem); max-height: 28rem; }
-  .drawing.wide { width: 100vw; margin-left: calc(50% - 50vw); }
-  .drawing.wide :global(.fig) { width: 100%; max-width: none; max-height: none; }
-  .text { display: flex; flex-wrap: wrap; gap: 1.25rem 4rem; align-items: flex-end; }
-  h1 { flex: 999 1 min(34rem, 100%); margin: 0; font-size: clamp(2.1rem, 5vw, 3.6rem); font-weight: 400; line-height: 1.07; letter-spacing: -0.015em; text-wrap: balance; }
-  .about { flex: 1 1 17rem; padding-bottom: 0.3rem; }
+  .hero { display: block; margin-bottom: 0.75rem; }
+  .hero :global(.fig) { margin: 0; width: min(100%, 28rem * var(--ratio)); }
+  .hero.wide { width: 100vw; margin-left: calc(50% - 50vw); }
+  .hero.wide :global(.fig) { width: 100%; max-width: none; }
+  .text { align-items: end; }
+  h1 { margin: 0; font-size: var(--fs-title); font-weight: 400; line-height: 1.07; letter-spacing: -0.015em; text-wrap: balance; }
   .about p, .work p { margin: 0; color: var(--ink-2); }
   h1 a, h2 a { color: var(--ink); text-decoration: none; }
   h1 a:hover, h2 a:hover { color: var(--accent); }
   h2 { margin: 0 0 0.5rem; font-size: 1.4rem; line-height: 1.25; text-wrap: balance; }
-  .about .meta, .meta { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; color: var(--ink-3); }
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(22rem, 100%), 1fr)); gap: 3.5rem 4rem; }
-  .rule { margin-top: 5.5rem; padding-top: 2.5rem; border-top: 1px solid var(--rule); }
-  .thumb { display: grid; place-items: center; height: 16.5rem; margin-bottom: 1.25rem; }
-  .thumb :global(.fig) { width: min(100%, 27rem); max-height: 16.5rem; margin: 0; }
-  .work { margin-top: 5.5rem; }
-  .work > :global(.fig) { width: 100%; margin: 0 0 1.75rem; }
+  .about .meta, .meta { margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; color: var(--ink-3); }
+  .earlier { margin-top: 6.5rem; }
+  .earlier article { display: grid; grid-template-rows: 1fr auto auto; } /* titles share a line */
+  .earlier .drawing { --tall: 15rem; align-self: end; margin-bottom: 1.5rem; }
+  .work { margin-top: 6.5rem; }
+  .work .drawing { margin-bottom: 1.75rem; }
 </style>

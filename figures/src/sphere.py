@@ -12,17 +12,22 @@ def draw(seed=3):
 
     a = np.linspace(0, 2 * np.pi, 181)
     ax.circle(r=1, role="faint")
+    circles = []
     for i, j in ((0, 1), (1, 2), (0, 2)):  # the three coordinate circles
         p = np.zeros((len(a), 3))
         p[:, i], p[:, j] = np.cos(a), np.sin(a)
-        near, far = front_back(*look(p))
-        ax.line(*far, "rule", opacity=0.5)
+        circles.append(front_back(*look(p)))
+    with fig.fade(0.5):
+        for near, far in circles:
+            ax.line(*far, "rule")
+    for near, far in circles:
         ax.line(*near, "rule")
 
     tracks = [front_back(*look(g[:, :, j])) for j in range(3)]
     roles = ("ink", "accent", "soft")
-    for (near, far), role in zip(tracks, roles):
-        ax.line(*far, role, 0.8, opacity=0.22)
+    with fig.fade(0.22):
+        for (near, far), role in zip(tracks, roles):
+            ax.line(*far, role, 0.8)
     for (near, far), role in zip(tracks, roles):
         ax.line(*near, role, 1)
     for j, role in enumerate(roles):  # the frame now

@@ -98,18 +98,25 @@ const { n = 10 } = Astro.props;
         ctx.stroke();
       }
 
+      // The pale paths are one stroke, so they don't get darker where they touch.
       ctx.lineWidth = 0.9;
       ctx.lineJoin = 'round';
-      for (let j = 0; j < n; j++) {
-        ctx.strokeStyle = j === 0 ? accent : ink;
-        ctx.globalAlpha = j === 0 ? 0.95 : 0.42;
-        ctx.beginPath();
+      const trace = (j: number) => {
         for (let s = 0; s <= upTo; s++) {
           const [x, y] = point(s, paths[s][j], g);
           s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
         }
-        ctx.stroke();
-      }
+      };
+      ctx.strokeStyle = ink;
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      for (let j = 1; j < n; j++) trace(j);
+      ctx.stroke();
+      ctx.strokeStyle = accent;
+      ctx.globalAlpha = 0.95;
+      ctx.beginPath();
+      trace(0);
+      ctx.stroke();
       ctx.globalAlpha = 1;
 
       // Where the eigenvalues are now.
@@ -126,8 +133,11 @@ const { n = 10 } = Astro.props;
       cancelAnimationFrame(raf);
       if (reduce) { draw(STEPS); return; }
       frame = 0;
-      const tick = () => {
-        frame = Math.min(STEPS, frame + 5);
+      // Timed by the clock: a slow screen drops frames instead of slowing down.
+      let start = 0;
+      const tick = (now: number) => {
+        start ||= now;
+        frame = Math.min(STEPS, Math.round(((now - start) / 2400) * STEPS));
         draw(frame);
         if (frame < STEPS) raf = requestAnimationFrame(tick);
       };

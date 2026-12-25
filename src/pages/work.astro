@@ -23,18 +23,18 @@ const bodies = Object.fromEntries(
         {g.items.map((p) => {
           const Body = bodies[p.id];
           return (
-            <li>
-              <div class="row">
+            <li class="split">
+              <div>
                 <h3>{p.data.title}</h3>
-                <span class="ui year">{p.data.year ?? ""}</span>
+                <p class="summary">{p.data.summary}</p>
+                <div class="prose body"><Body /></div>
               </div>
-              <p class="summary">{p.data.summary}</p>
-              <div class="prose body"><Body /></div>
-              <p class="ui links">
+              <p class="ui facts">
+                {p.data.year && <span>{p.data.year}</span>}
+                {p.data.status && <span>{p.data.status}</span>}
                 {p.data.pdf && <a href={p.data.pdf}>Read the PDF</a>}
                 {p.data.repo && <a href={p.data.repo}>Source code</a>}
                 {p.data.link && <a href={p.data.link}>Visit</a>}
-                {p.data.status && <span class="status">{p.data.status}</span>}
               </p>
             </li>
           );
@@ -45,16 +45,15 @@ const bodies = Object.fromEntries(
 </Base>
 
 <style>
-  section { margin-top: 2.75rem; max-width: 46rem; }
-  h2 { font-size: 1.35rem; font-weight: 700; margin: 0 0 0.75rem; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  li { padding: 1.25rem 0; border-top: 1px solid var(--rule-soft); }
-  .row { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+  section { margin-top: 4.5rem; }
+  h2 { font-size: 1.7rem; font-weight: 400; line-height: 1.25; margin: 0 0 1.75rem; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 2.25rem; }
+  li { row-gap: 0.5rem; }
   h3 { font-size: 1.12rem; font-weight: 700; margin: 0; }
-  .year { color: var(--ink-3); flex: none; }
-  .summary { margin: 0.3rem 0 0; color: var(--ink-2); max-width: var(--measure); }
+  .summary { margin: 0.3rem 0 0; color: var(--ink-2); }
   .body :global(p) { margin: 0.6rem 0 0; color: var(--ink-2); }
   .body:empty { display: none; }
-  .links { margin: 0.6rem 0 0; display: flex; gap: 1.25rem; flex-wrap: wrap; }
-  .status { color: var(--ink-3); }
+  .facts { margin: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; color: var(--ink-3); }
+  .facts > * { white-space: nowrap; }
+  @media (min-width: 72rem) { .facts { line-height: 1.8rem; } } /* on the title's line */
 </style>

@@ -2,38 +2,31 @@
 // Every figure on one page. The list is src/figures.ts.
 import Base from '../layouts/Base.astro';
 import Figure from '../components/Figure.astro';
-import { figureRatio } from '../lib/svg.js';
 import { FIGURES } from '../figures';
-
-const rows = [...new Set(FIGURES.map((f) => f.row))].map((row) =>
-  FIGURES.filter((f) => f.row === row).map((f) => ({ ...f, ratio: figureRatio(`/figures/${f.file}.svg`) })),
-);
 ---
 <Base title="Figures" description="Every drawing on this site.">
   <h1 class="page-title">Figures</h1>
   <p class="page-intro">Every drawing on this site. Each one opens the page it belongs to.</p>
-  {rows.map((row) => (
-    <div class="row">
-      {row.map((f) => {
-        const Tag = f.href ? 'a' : 'div';
-        return (
-          <Tag class="item" href={f.href} style={`flex: ${f.ratio.toFixed(2)} 1 ${Math.round(f.ratio * 190)}px`}>
-            <span class="drawing"><Figure name={f.file} /></span>
-            <span class="ui caption"><b>{f.title}</b>{f.from}</span>
-          </Tag>
-        );
-      })}
-    </div>
-  ))}
+  <div class="split even all">
+    {FIGURES.map((f) => {
+      const Tag = f.href ? 'a' : 'div';
+      return (
+        <Tag class:list={['item', { wide: f.wide }]} href={f.href}>
+          <span class="drawing"><Figure name={f.file} /></span>
+          <span class="ui caption"><b>{f.title}</b>{f.from}</span>
+        </Tag>
+      );
+    })}
+  </div>
 </Base>
 
 <style>
-  .row { display: flex; flex-wrap: wrap; gap: 3rem; margin-top: 4.5rem; }
-  .page-intro + .row { margin-top: 3rem; }
+  .all { margin-top: 3rem; row-gap: 4.5rem; }
+  .wide { grid-column: 1 / -1; }
   .item { display: flex; flex-direction: column; min-width: 0; color: var(--ink); text-decoration: none; }
-  .drawing { flex: 1; display: flex; align-items: center; justify-content: center; }
-  .drawing :global(.fig) { width: 100%; margin: 0; }
-  .caption { margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--rule); color: var(--ink-3); }
-  .caption b { display: block; font-weight: 400; font-size: 0.9375rem; color: var(--ink); }
+  .drawing { --tall: 28rem; flex: 1; display: flex; align-items: flex-end; }
+  .wide .drawing { --tall: 100vh; }
+  .caption { margin-top: 1.1rem; color: var(--ink-3); }
+  .caption b { display: block; font-weight: 500; font-size: 0.9375rem; color: var(--ink); }
   a.item:hover b { color: var(--accent); }
 </style>

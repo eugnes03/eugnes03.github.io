@@ -1,4 +1,4 @@
-// Reading aids on post pages: sidenotes and theorem previews. Styles live in src/styles/post.css.
+// Reading aids on post pages: sidenotes, theorem previews and formulas that fit the screen. Styles live in src/styles/post.css.
 
 const WIDE = '(min-width: 72rem)';
 
@@ -65,6 +65,7 @@ function setupPreviews() {
       card.append(target.cloneNode(true));
       card.querySelector('[id]')?.removeAttribute('id');
       document.body.append(card);
+      card.classList.toggle('cut', card.scrollHeight > card.clientHeight);
       const r = a.getBoundingClientRect();
       const w = card.offsetWidth, h = card.offsetHeight;
       const left = Math.min(Math.max(12, r.left + r.width / 2 - w / 2), innerWidth - w - 12);
@@ -80,7 +81,26 @@ function setupPreviews() {
   document.addEventListener('astro:before-swap', hide, { once: true });
 }
 
+// Formulas wider than the text, so nothing scrolls sideways. A little too wide: make it smaller.
+// Much too wide: first break the line after a relation or an operator, as TeX does in running text.
+function fitFormulas() {
+  for (const box of document.querySelectorAll<HTMLElement>('.prose .katex-display')) {
+    const ratio = () => Math.min(1, box.clientWidth / box.scrollWidth);
+    box.style.fontSize = '';
+    box.classList.remove('broken');
+    if (ratio() < 0.8) box.classList.add('broken');
+    if (ratio() < 1) box.style.fontSize = `${Math.floor(ratio() * 990) / 1000}em`;
+  }
+}
+let fitting = 0;
+addEventListener('resize', () => {
+  cancelAnimationFrame(fitting);
+  fitting = requestAnimationFrame(fitFormulas);
+});
+
 document.addEventListener('astro:page-load', () => {
+  fitFormulas();
+  document.fonts.ready.then(fitFormulas);
   setupSidenotes();
   setupPreviews();
 });

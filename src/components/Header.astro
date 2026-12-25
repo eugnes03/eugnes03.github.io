@@ -10,40 +10,37 @@ const path = Astro.url.pathname;
   </a>
   <nav class="ui" aria-label="Main">
     {NAV.map((item) => (
-      <a href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
+      <a class="chip" href={item.href} aria-current={path.startsWith(item.href) ? 'page' : undefined}>{item.label}</a>
     ))}
-    <span class="tools">
-      <button type="button" class="icon" data-open-palette aria-label="Search (⌘K)" title="Search (⌘K)">
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-      </button>
-      <button type="button" class="icon" data-theme-toggle aria-label="Switch theme" title="Switch theme">
-        <svg class="sun" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg>
-        <svg class="moon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-      </button>
-    </span>
   </nav>
+  <div class="tools">
+    <button type="button" class="icon" data-open-palette aria-label="Search (⌘K)" title="Search (⌘K)">
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.4 10.4 14 14" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="icon" data-theme-toggle aria-label="Switch theme" title="Switch theme">
+      <svg class="sun" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="3" fill="none" stroke="currentColor" stroke-width="1.4"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1"/></g></svg>
+      <svg class="moon" viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M13.2 10.1A5.6 5.6 0 0 1 5.9 2.8a5.6 5.6 0 1 0 7.3 7.3Z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </button>
+  </div>
 </header>
 
 <style>
   .site-header {
-    display: flex;
+    display: grid;
+    grid-template-columns: 1fr auto;
     align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
     margin-bottom: 4rem;
   }
-  .name { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); text-decoration: none; font-size: 1.05rem; }
+  .name { justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink); text-decoration: none; font-size: 1.05rem; white-space: nowrap; }
   .site-logo { flex: none; }
   .name:hover { color: var(--accent); }
-  nav { display: flex; align-items: center; gap: 1.4rem; }
-  nav a { color: var(--ink-2); text-decoration: none; }
-  nav a:hover { color: var(--ink); }
+  nav { grid-row: 2; grid-column: 1 / -1; display: flex; gap: 1.4rem; }
   nav a[aria-current='page'] { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.45em; }
-  .tools { display: inline-flex; gap: 0.25rem; margin-left: 0.25rem; }
+  .tools { display: flex; margin-right: -0.6rem; } /* the icons, not their buttons, end at the edge */
   .icon {
     display: grid; place-items: center;
-    width: 2rem; height: 2rem;
+    width: 2.25rem; height: 2.25rem;
     border: 0; border-radius: 6px; background: none;
     color: var(--ink-2); cursor: pointer;
     transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
@@ -56,7 +53,13 @@ const path = Astro.url.pathname;
     :global(:root:not([data-theme='light'])) .sun { display: none; }
     :global(:root:not([data-theme='light'])) .moon { display: block; }
   }
-  @media (max-width: 30rem) { nav { gap: 1rem; } .tools { margin-left: 0; } }
+  @media (min-width: 48rem) {
+    .site-header { grid-template-columns: 1fr auto auto; }
+    nav { grid-row: auto; grid-column: auto; }
+  }
+  @media (min-width: 72rem) { .site-header { grid-template-columns: calc(var(--measure) + var(--gutter) - 1rem) 1fr auto; } }
+  @media (min-width: 76rem) { .name { margin-left: -2rem; } } /* the logo hangs, the name lines up */
+  @media (max-width: 22rem) { nav { gap: 1.1rem; } }
 </style>
 
 <script>
@@ -74,7 +77,8 @@ const path = Astro.url.pathname;
       };
       // Cross-fade the whole page where the browser can.
       if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(set);
+        root.classList.add('switching');
+        document.startViewTransition(set).finished.finally(() => root.classList.remove('switching'));
       } else set();
     });
   });

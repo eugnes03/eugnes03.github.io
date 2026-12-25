@@ -11,8 +11,9 @@ def draw(n=12, highlight=6, seed=4):
     ax = fig.axes(x=(0, t[-1]), y=(-np.pi, np.pi), box=(0, 2, 1120, 298))
     ax.hline(np.pi)
     ax.hline(-np.pi)
-    for j in range(n):
-        if j != highlight:
-            ax.line(t, wrap(angles[:, j]), "muted", 0.9, opacity=0.75)
+    with fig.fade(0.75):
+        for j in range(n):
+            if j != highlight:
+                ax.line(t, wrap(angles[:, j]), "muted", 0.9)
     ax.line(t, wrap(angles[:, highlight]), "accent", 2)
     return fig
